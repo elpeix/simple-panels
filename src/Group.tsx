@@ -1,10 +1,10 @@
 import React, {
-	useMemo,
-	useRef,
-	useState,
-	useEffect,
-	forwardRef,
-	useImperativeHandle,
+  useMemo,
+  useRef,
+  useState,
+  useEffect,
+  forwardRef,
+  useImperativeHandle,
 } from "react";
 import { Panel } from "./Panel";
 import type { PanelProps } from "./Panel";
@@ -14,35 +14,35 @@ import type { SeparatorProps } from "./Separator";
 type Direction = "horizontal" | "vertical";
 
 export interface GroupHandle {
-	collapse: (index: number) => void;
-	expand: (index: number) => void;
-	setSizes: (sizes: number[]) => void;
-	getSizes: () => number[];
-	getCollapsedStates: () => boolean[];
-	getDirection: () => Direction;
-	getSeparatorPositions: () => number[]; // Pixel positions relative to viewport
+  collapse: (index: number) => void;
+  expand: (index: number) => void;
+  setSizes: (sizes: number[]) => void;
+  getSizes: () => number[];
+  getCollapsedStates: () => boolean[];
+  getDirection: () => Direction;
+  getSeparatorPositions: () => number[]; // Pixel positions relative to viewport
 }
 
 export interface StorageAdapter {
-	getItem: (name: string) => string | null;
-	setItem: (name: string, value: string) => void;
+  getItem: (name: string) => string | null;
+  setItem: (name: string, value: string) => void;
 }
 
 const defaultStorage: StorageAdapter = {
-	getItem: (name: string) => localStorage.getItem(name),
-	setItem: (name: string, value: string) => localStorage.setItem(name, value),
+  getItem: (name: string) => localStorage.getItem(name),
+  setItem: (name: string, value: string) => localStorage.setItem(name, value),
 };
 
 export interface GroupProps {
-	children: React.ReactNode;
-	direction?: Direction;
-	sizes?: number[];
-	onSizesChange?: (sizes: number[]) => void;
-	onResizeStart?: () => void;
-	onResizeEnd?: (sizes: number[]) => void;
-	storageId?: string;
-	storage?: StorageAdapter;
-	style?: React.CSSProperties;
+  children: React.ReactNode;
+  direction?: Direction;
+  sizes?: number[];
+  onSizesChange?: (sizes: number[]) => void;
+  onResizeStart?: () => void;
+  onResizeEnd?: (sizes: number[]) => void;
+  storageId?: string;
+  storage?: StorageAdapter;
+  style?: React.CSSProperties;
 }
 
 const Group = forwardRef<GroupHandle, GroupProps>(
