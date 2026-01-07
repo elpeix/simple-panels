@@ -1,54 +1,59 @@
-import React from "react";
+import React from 'react'
 
 export interface PanelHandle {
-  collapse: () => void;
-  expand: () => void;
-  getSize: () => number;
-  isCollapsed: () => boolean;
+  collapse: () => void
+  expand: () => void
+  getSize: () => number
+  isCollapsed: () => boolean
 }
 
 export interface PanelProps {
-  children: React.ReactNode;
-  size?: number; // Size in percentage
-  minSize?: number;
-  maxSize?: number;
-  collapsible?: boolean;
-  collapseThreshold?: number;
-  onCollapse?: () => void;
-  onExpand?: () => void;
-  collapsedSize?: number;
-  style?: React.CSSProperties;
+  children: React.ReactNode
+  size?: number // Size in percentage
+  minSize?: number
+  maxSize?: number
+  collapsible?: boolean
+  collapseThreshold?: number
+  onCollapse?: () => void
+  onExpand?: () => void
+  collapsedSize?: number
+  className?: string
+  style?: React.CSSProperties
   // Internal props injected by Group
-  _onCollapse?: () => void;
-  _onExpand?: () => void;
-  _collapsed?: boolean;
+  _onCollapse?: () => void
+  _onExpand?: () => void
+  _collapsed?: boolean
 }
 
 export const Panel = React.forwardRef<PanelHandle, PanelProps>(
-  ({ children, size, style, _onCollapse, _onExpand, _collapsed }, ref) => {
+  ({ children, size, className, style, _onCollapse, _onExpand, _collapsed }, ref) => {
     React.useImperativeHandle(
       ref,
       () => ({
         collapse: () => {
-          _onCollapse?.();
+          _onCollapse?.()
         },
         expand: () => {
-          _onExpand?.();
+          _onExpand?.()
         },
         getSize: () => size ?? 0,
-        isCollapsed: () => _collapsed ?? false,
+        isCollapsed: () => _collapsed ?? false
       }),
-      [size, _collapsed, _onCollapse, _onExpand],
-    );
+      [size, _collapsed, _onCollapse, _onExpand]
+    )
 
     const panelStyle: React.CSSProperties = {
-      flex: size !== undefined ? `${size} ${size} 0%` : "1 1 0%",
-      overflow: "auto",
+      flex: size !== undefined ? `${size} ${size} 0%` : '1 1 0%',
+      overflow: 'auto',
       minWidth: 0,
       minHeight: 0,
-      ...style,
-    };
+      ...style
+    }
 
-    return <div style={panelStyle}>{children}</div>;
-  },
-);
+    return (
+      <div className={className} style={panelStyle}>
+        {children}
+      </div>
+    )
+  }
+)
