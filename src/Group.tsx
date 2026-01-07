@@ -59,6 +59,7 @@ const Group = forwardRef<GroupHandle, GroupProps>(
     const [collapsedStates, setCollapsedStates] = useState<boolean[]>([])
     const [draggingSeparatorIndex, setDraggingSeparatorIndex] = useState<number | null>(null)
     const [activeSeparatorIndex, setActiveSeparatorIndex] = useState<number | null>(null)
+    const [collapseDirection, setCollapseDirection] = useState<string | null>(null)
     const isHorizontal = direction === 'horizontal'
 
     const sizes = controlledSizes ?? internalSizes
@@ -321,6 +322,7 @@ const Group = forwardRef<GroupHandle, GroupProps>(
       const threshold2 = p2.collapseThreshold ?? 5
 
       let actualDelta = virtualDeltaPct
+      let pendingDirection: string | null = null
 
       const deadZone = 10 // Extra % drag needed to overcome the threshold for collapsing
 
@@ -344,10 +346,12 @@ const Group = forwardRef<GroupHandle, GroupProps>(
             if (extraDrag < deadZone) {
               // Stick at threshold
               actualDelta = threshold1 - drag.startSizes[i]
+              pendingDirection = isHorizontal ? 'west' : 'north'
             } else {
               // Snap to collapsed size and mark as collapsed for this session
               actualDelta = (p1.collapsedSize ?? 0) - drag.startSizes[i]
               sessionCollapsedStatesRef.current[i] = true
+              pendingDirection = isHorizontal ? 'west' : 'north'
             }
           }
         }
@@ -377,10 +381,12 @@ const Group = forwardRef<GroupHandle, GroupProps>(
             if (extraDrag < deadZone) {
               // Stick at threshold
               actualDelta = drag.startSizes[i + 1] - threshold2
+              pendingDirection = isHorizontal ? 'east' : 'south'
             } else {
               // Snap to collapsed size and mark as collapsed for this session
               actualDelta = drag.startSizes[i + 1] - (p2.collapsedSize ?? 0)
               sessionCollapsedStatesRef.current[i + 1] = true
+              pendingDirection = isHorizontal ? 'east' : 'south'
             }
           }
         }
@@ -409,6 +415,22 @@ const Group = forwardRef<GroupHandle, GroupProps>(
       })
 
       setCollapsedStates(nextCollapsedStates)
+
+      // Determine collapse direction
+      // Priority: 1. Deadzone snap (pendingDirection), 2. Actual collapsed state
+      let dir: string | null = pendingDirection
+
+      if (!dir) {
+        if (nextCollapsedStates[i]) {
+          // Panel 1 collapsed (West/North) -> Show Inverted (East/South)
+          dir = isHorizontal ? 'east' : 'south'
+        } else if (nextCollapsedStates[i + 1]) {
+          // Panel 2 collapsed (East/South) -> Show Inverted (West/North)
+          dir = isHorizontal ? 'west' : 'north'
+        }
+      }
+      setCollapseDirection(dir)
+
       setSizes(newSizes)
     }
 
@@ -418,6 +440,7 @@ const Group = forwardRef<GroupHandle, GroupProps>(
 
       dragRef.current = null
       setDraggingSeparatorIndex(null)
+      setCollapseDirection(null)
       window.removeEventListener('pointermove', onPointerMove)
       window.removeEventListener('pointerup', onPointerUp)
 
@@ -435,14 +458,14 @@ const Group = forwardRef<GroupHandle, GroupProps>(
         (activeSeparatorIndex !== null && !draggingSeparatorIndex) ||
         draggingSeparatorIndex !== null
       ) {
-        document.body.setAttribute(attr, 'true')
+        document.body.setAttribute(attr, collapseDirection || 'true')
       } else {
         document.body.removeAttribute(attr)
       }
       return () => {
         document.body.removeAttribute(attr)
       }
-    }, [activeSeparatorIndex, isHorizontal, draggingSeparatorIndex])
+    }, [activeSeparatorIndex, isHorizontal, draggingSeparatorIndex, collapseDirection])
 
     function onContainerPointerDown(e: React.PointerEvent<HTMLDivElement>) {
       // Allow starting drag if we are "active" (close to a separator)

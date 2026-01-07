@@ -1,13 +1,40 @@
 body[data-active-sep-x='true'] {
   cursor: ew-resize;
+  user-select: none;
+}
+body[data-active-sep-x='west'] {
+  cursor: w-resize;
+  user-select: none;
+}
+body[data-active-sep-x='east'] {
+  cursor: e-resize;
+  user-select: none;
 }
 
 body[data-active-sep-y='true'] {
   cursor: ns-resize;
+  user-select: none;
+}
+body[data-active-sep-y='north'] {
+  cursor: n-resize;
+  user-select: none;
+}
+body[data-active-sep-y='south'] {
+  cursor: s-resize;
+  user-select: none;
 }
 
-body[data-active-sep-x='true'][data-active-sep-y='true'] {
+body[data-active-sep-x='true'][data-active-sep-y='true'],
+body[data-active-sep-x='east'][data-active-sep-y='true'],
+body[data-active-sep-x='west'][data-active-sep-y='true'],
+body[data-active-sep-x='true'][data-active-sep-y='south'],
+body[data-active-sep-x='true'][data-active-sep-y='north'],
+body[data-active-sep-x='west'][data-active-sep-y='south'],
+body[data-active-sep-x='west'][data-active-sep-y='north'],
+body[data-active-sep-x='east'][data-active-sep-y='south'],
+body[data-active-sep-x='east'][data-active-sep-y='north'] {
   cursor: all-scroll !important;
+  user-select: none;
 }
 
 :root {
