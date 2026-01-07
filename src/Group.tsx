@@ -493,18 +493,38 @@ const Group = forwardRef<GroupHandle, GroupProps>(
     // Sync active state with global cursor
     useEffect(() => {
       const attr = isHorizontal ? 'data-active-sep-x' : 'data-active-sep-y'
+
+      let hoverDirection = collapseDirection
+      if (!hoverDirection && activeSeparatorIndex !== null && !draggingSeparatorIndex) {
+        // If not dragging, check if we are simply hovering over a collapsed panel separator
+        const i = activeSeparatorIndex
+        if (collapsedStates[i]) {
+          hoverDirection = isHorizontal ? 'east' : 'south'
+        } else if (collapsedStates[i + 1]) {
+          hoverDirection = isHorizontal ? 'west' : 'north'
+        }
+      }
+
+      const value = hoverDirection || 'true'
+
       if (
         (activeSeparatorIndex !== null && !draggingSeparatorIndex) ||
         draggingSeparatorIndex !== null
       ) {
-        document.body.setAttribute(attr, collapseDirection || 'true')
+        document.body.setAttribute(attr, value)
       } else {
         document.body.removeAttribute(attr)
       }
       return () => {
         document.body.removeAttribute(attr)
       }
-    }, [activeSeparatorIndex, isHorizontal, draggingSeparatorIndex, collapseDirection])
+    }, [
+      activeSeparatorIndex,
+      isHorizontal,
+      draggingSeparatorIndex,
+      collapseDirection,
+      collapsedStates
+    ])
 
     function onContainerPointerDown(e: React.PointerEvent<HTMLDivElement>) {
       // Allow starting drag if we are "active" (close to a separator)
