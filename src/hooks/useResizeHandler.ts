@@ -1,4 +1,4 @@
-import { useState, useRef, useCallback } from 'react'
+import React, { useState, useRef, useCallback } from 'react'
 import type { PanelProps } from '../Panel'
 
 interface UseResizeHandlerProps {
@@ -9,12 +9,130 @@ interface UseResizeHandlerProps {
   containerRef: React.RefObject<HTMLDivElement | null>
   collapsedStates: boolean[]
   setCollapsedStates: (states: boolean[]) => void
-  preCollapseSizesRef: React.MutableRefObject<number[]>
+  preCollapseSizesRef: React.RefObject<number[]>
   onResizeStart?: () => void
   onResizeEnd?: (sizes: number[]) => void
-  lastSizesRef: React.MutableRefObject<number[]>
+  lastSizesRef: React.RefObject<number[]>
   storageId?: string
   storageFn?: { setItem: (k: string, v: string) => void }
+}
+
+interface DragState {
+  index: number
+  startPos: number
+  startSizes: number[]
+  containerSizePx: number
+  pointerId: number
+}
+
+function calculateLimits(p1: PanelProps, p2: PanelProps, startSize1: number, startSize2: number) {
+  const minPct1 = p1.minSize ?? 5
+  const minPct2 = p2.minSize ?? 5
+  const maxPct1 = p1.maxSize ?? 100
+  const maxPct2 = p2.maxSize ?? 100
+
+  let limitMin1 = minPct1 - startSize1
+  const limitMax1 = maxPct1 - startSize1
+
+  const limitMin2 = startSize2 - maxPct2
+  let limitMax2 = startSize2 - minPct2
+
+  if (p1.collapsible) {
+    const collapseDelta = (p1.collapsedSize ?? 0) - startSize1
+    limitMin1 = Math.min(limitMin1, collapseDelta)
+  }
+  if (p2.collapsible) {
+    const collapseDelta = startSize2 - (p2.collapsedSize ?? 0)
+    limitMax2 = Math.max(limitMax2, collapseDelta)
+  }
+
+  return {
+    globalMin: Math.max(limitMin1, limitMin2),
+    globalMax: Math.min(limitMax1, limitMax2)
+  }
+}
+
+function resolvePanel1Behavior(
+  p1: PanelProps,
+  startSize1: number,
+  currentDelta: number,
+  sessionCollapsed1: boolean,
+  deadZone: number,
+  isHorizontal: boolean
+) {
+  const minPct1 = p1.minSize ?? 5
+  const maxPct1 = p1.maxSize ?? 100
+  const threshold1 = p1.collapseThreshold ?? 5
+
+  let resultDelta = currentDelta
+  let pendingDir: string | null = null
+
+  if (p1.collapsible) {
+    const virtualSize1 = startSize1 + currentDelta
+
+    if (sessionCollapsed1 && virtualSize1 < threshold1) {
+      resultDelta = (p1.collapsedSize ?? 0) - startSize1
+    } else if (virtualSize1 < threshold1) {
+      const extraDrag = threshold1 - virtualSize1
+      if (extraDrag < deadZone) {
+        resultDelta = threshold1 - startSize1
+        pendingDir = isHorizontal ? 'west' : 'north'
+      } else {
+        resultDelta = (p1.collapsedSize ?? 0) - startSize1
+        pendingDir = isHorizontal ? 'west' : 'north'
+      }
+    }
+  } else {
+    // Standard min/max
+    if (startSize1 + resultDelta < minPct1) {
+      resultDelta = minPct1 - startSize1
+    } else if (startSize1 + resultDelta > maxPct1) {
+      resultDelta = maxPct1 - startSize1
+    }
+  }
+
+  return { delta: resultDelta, pendingDir }
+}
+
+function resolvePanel2Behavior(
+  p2: PanelProps,
+  startSize2: number,
+  currentDelta: number,
+  sessionCollapsed2: boolean,
+  deadZone: number,
+  isHorizontal: boolean
+) {
+  const minPct2 = p2.minSize ?? 5
+  const maxPct2 = p2.maxSize ?? 100
+  const threshold2 = p2.collapseThreshold ?? 5
+
+  let resultDelta = currentDelta
+  let pendingDir: string | null = null
+
+  if (p2.collapsible) {
+    const virtualSize2 = startSize2 - currentDelta
+
+    if (sessionCollapsed2 && virtualSize2 < threshold2) {
+      resultDelta = startSize2 - (p2.collapsedSize ?? 0)
+    } else if (virtualSize2 < threshold2) {
+      const extraDrag = threshold2 - virtualSize2
+      if (extraDrag < deadZone) {
+        resultDelta = startSize2 - threshold2
+        pendingDir = isHorizontal ? 'east' : 'south'
+      } else {
+        resultDelta = startSize2 - (p2.collapsedSize ?? 0)
+        pendingDir = isHorizontal ? 'east' : 'south'
+      }
+    }
+  } else {
+    if (startSize2 - resultDelta < minPct2) {
+      resultDelta = startSize2 - minPct2
+    } else if (startSize2 - resultDelta > maxPct2) {
+      resultDelta = startSize2 - maxPct2
+    }
+  }
+
+  return { delta: resultDelta, pendingDir }
 }
 
 export function useResizeHandler({
@@ -36,14 +154,7 @@ export function useResizeHandler({
   const [collapseDirection, setCollapseDirection] = useState<string | null>(null)
   const isHorizontal = direction === 'horizontal'
 
-  const dragRef = useRef<{
-    index: number
-    startPos: number
-    startSizes: number[]
-    containerSizePx: number
-    pointerId: number
-  } | null>(null)
-
+  const dragRef = useRef<DragState | null>(null)
   const sessionCollapsedStatesRef = useRef<boolean[]>([])
 
   const onPointerMove = useCallback(
@@ -55,107 +166,79 @@ export function useResizeHandler({
       const deltaPx = currentPos - drag.startPos
       const virtualDeltaPct = (deltaPx / drag.containerSizePx) * 100
 
-      const newSizes = [...drag.startSizes]
       const i = drag.index
-
       const p1 = panelPropsList[i]
       const p2 = panelPropsList[i + 1]
+      const startSize1 = drag.startSizes[i]
+      const startSize2 = drag.startSizes[i + 1]
 
-      const minPct1 = p1.minSize ?? 5
-      const minPct2 = p2.minSize ?? 5
-      const maxPct1 = p1.maxSize ?? 100
-      const maxPct2 = p2.maxSize ?? 100
+      // 1. Calculate hard limits
+      const { globalMin, globalMax } = calculateLimits(p1, p2, startSize1, startSize2)
 
+      // 2. Resolve Panel 1 Behavior
       const threshold1 = p1.collapseThreshold ?? 5
-      const threshold2 = p2.collapseThreshold ?? 5
+      const deadZone = 10
 
       let actualDelta = virtualDeltaPct
       let pendingDirection: string | null = null
 
-      const deadZone = 10
+      // -- Logic for P1 --
+      const res1 = resolvePanel1Behavior(
+        p1,
+        startSize1,
+        actualDelta,
+        sessionCollapsedStatesRef.current[i],
+        deadZone,
+        isHorizontal
+      )
+      actualDelta = res1.delta
+      if (res1.pendingDir) pendingDirection = res1.pendingDir
 
-      // Calculate hard limits
-      let limitMin1 = minPct1 - drag.startSizes[i]
-      const limitMax1 = maxPct1 - drag.startSizes[i]
-
-      const limitMin2 = drag.startSizes[i + 1] - maxPct2
-      let limitMax2 = drag.startSizes[i + 1] - minPct2
-
-      if (p1.collapsible) {
-        const collapseDelta = (p1.collapsedSize ?? 0) - drag.startSizes[i]
-        limitMin1 = Math.min(limitMin1, collapseDelta)
-      }
-      if (p2.collapsible) {
-        const collapseDelta = drag.startSizes[i + 1] - (p2.collapsedSize ?? 0)
-        limitMax2 = Math.max(limitMax2, collapseDelta)
-      }
-
-      const globalMin = Math.max(limitMin1, limitMin2)
-      const globalMax = Math.min(limitMax1, limitMax2)
-
-      // Sticky Collapsing/Expansion for Panel 1
-      if (p1.collapsible) {
-        const virtualSize1 = drag.startSizes[i] + virtualDeltaPct
-        const isCurrentlyCollapsed = sessionCollapsedStatesRef.current[i]
-
-        if (isCurrentlyCollapsed) {
-          if (virtualSize1 < threshold1) {
-            actualDelta = (p1.collapsedSize ?? 0) - drag.startSizes[i]
-          } else {
-            actualDelta = virtualDeltaPct
-            sessionCollapsedStatesRef.current[i] = false
-          }
-        } else {
-          if (virtualSize1 < threshold1) {
-            const extraDrag = threshold1 - virtualSize1
-            if (extraDrag < deadZone) {
-              actualDelta = threshold1 - drag.startSizes[i]
-              pendingDirection = isHorizontal ? 'east' : 'south'
-            } else {
-              actualDelta = (p1.collapsedSize ?? 0) - drag.startSizes[i]
-              sessionCollapsedStatesRef.current[i] = true
-              pendingDirection = isHorizontal ? 'east' : 'south'
-            }
-          }
+      // Update session state for P1 (sticky expansion unlock)
+      if (p1.collapsible && sessionCollapsedStatesRef.current[i]) {
+        const virtualSize1 = startSize1 + virtualDeltaPct
+        if (virtualSize1 >= threshold1) {
+          sessionCollapsedStatesRef.current[i] = false
+          actualDelta = virtualDeltaPct
         }
-      } else if (drag.startSizes[i] + actualDelta < minPct1) {
-        actualDelta = minPct1 - drag.startSizes[i]
-      } else if (drag.startSizes[i] + actualDelta > maxPct1) {
-        actualDelta = maxPct1 - drag.startSizes[i]
       }
-
-      // Sticky Collapsing/Expansion for Panel 2
-      if (p2.collapsible) {
-        const virtualSize2 = drag.startSizes[i + 1] - actualDelta
-        const isCurrentlyCollapsed = sessionCollapsedStatesRef.current[i + 1]
-
-        if (isCurrentlyCollapsed) {
-          if (virtualSize2 < threshold2) {
-            actualDelta = drag.startSizes[i + 1] - (p2.collapsedSize ?? 0)
-          } else {
-            actualDelta = virtualDeltaPct
-            sessionCollapsedStatesRef.current[i + 1] = false
-          }
-        } else {
-          if (virtualSize2 < threshold2) {
-            const extraDrag = threshold2 - virtualSize2
-            if (extraDrag < deadZone) {
-              actualDelta = drag.startSizes[i + 1] - threshold2
-              pendingDirection = isHorizontal ? 'west' : 'north'
-            } else {
-              actualDelta = drag.startSizes[i + 1] - (p2.collapsedSize ?? 0)
-              sessionCollapsedStatesRef.current[i + 1] = true
-              pendingDirection = isHorizontal ? 'west' : 'north'
-            }
-          }
+      // Update session state for P1 (sticky collapse lock)
+      if (p1.collapsible && !sessionCollapsedStatesRef.current[i]) {
+        const virtualSize1 = startSize1 + virtualDeltaPct
+        if (virtualSize1 < threshold1 && threshold1 - virtualSize1 >= deadZone) {
+          sessionCollapsedStatesRef.current[i] = true
         }
-      } else if (drag.startSizes[i + 1] - actualDelta < minPct2) {
-        actualDelta = drag.startSizes[i + 1] - minPct2
-      } else if (drag.startSizes[i + 1] - actualDelta > maxPct2) {
-        actualDelta = drag.startSizes[i + 1] - maxPct2
       }
 
-      // Final Clamp
+      // -- Logic for P2 --
+      const res2 = resolvePanel2Behavior(
+        p2,
+        startSize2,
+        actualDelta,
+        sessionCollapsedStatesRef.current[i + 1],
+        deadZone,
+        isHorizontal
+      )
+      actualDelta = res2.delta
+      if (res2.pendingDir) pendingDirection = res2.pendingDir
+
+      // Update session state for P2
+      if (p2.collapsible && sessionCollapsedStatesRef.current[i + 1]) {
+        const virtualSize2 = startSize2 - actualDelta
+        if (virtualSize2 >= (p2.collapseThreshold ?? 5)) {
+          sessionCollapsedStatesRef.current[i + 1] = false
+          actualDelta = virtualDeltaPct
+        }
+      }
+      if (p2.collapsible && !sessionCollapsedStatesRef.current[i + 1]) {
+        const threshold2 = p2.collapseThreshold ?? 5
+        const virtualSize2 = startSize2 - actualDelta
+        if (virtualSize2 < threshold2 && threshold2 - virtualSize2 >= deadZone) {
+          sessionCollapsedStatesRef.current[i + 1] = true
+        }
+      }
+
+      // 3. Final Clamp
       if (actualDelta < globalMin) {
         actualDelta = globalMin
         pendingDirection = null
@@ -164,10 +247,11 @@ export function useResizeHandler({
         pendingDirection = null
       }
 
-      newSizes[i] = drag.startSizes[i] + actualDelta
-      newSizes[i + 1] = drag.startSizes[i + 1] - actualDelta
+      const newSizes = [...drag.startSizes]
+      newSizes[i] = startSize1 + actualDelta
+      newSizes[i + 1] = startSize2 - actualDelta
 
-      // Update collapsed states
+      // 4. Update collapsed states (external)
       const nextCollapsedStates = [...sessionCollapsedStatesRef.current]
       ;[i, i + 1].forEach((idx) => {
         const collapsedSize = panelPropsList[idx].collapsedSize ?? 0
@@ -183,6 +267,7 @@ export function useResizeHandler({
 
       setCollapsedStates(nextCollapsedStates)
 
+      // 5. Direction
       let dir: string | null = pendingDirection
       if (!dir) {
         if (nextCollapsedStates[i]) {
@@ -255,6 +340,6 @@ export function useResizeHandler({
     draggingSeparatorIndex,
     collapseDirection,
     onPointerDown,
-    setDraggingSeparatorIndex // exposed mostly for cleanup if needed
+    setDraggingSeparatorIndex
   }
 }
