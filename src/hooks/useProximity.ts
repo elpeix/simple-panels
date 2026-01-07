@@ -1,4 +1,4 @@
-import { useState, useEffect, useCallback } from 'react'
+import { useState, useEffect, useCallback, useRef } from 'react'
 import type { PointerEvent as ReactPointerEvent } from 'react'
 import type { UseProximityProps } from '../type'
 
@@ -14,10 +14,24 @@ export function useProximity({
   const [activeSeparatorIndex, setActiveSeparatorIndex] = useState<number | null>(null)
   const isHorizontal = orientation === 'horizontal'
 
+  // eslint-disable-next-line react-hooks/purity
+  const ownerIdRef = useRef(`sep-owner-${Math.random().toString(36).slice(2)}`)
+
+  const axisAttr = isHorizontal ? 'data-active-sep-y' : 'data-active-sep-x'
+  const ownerAttr = isHorizontal ? 'data-active-sep-y-owner' : 'data-active-sep-x-owner'
+
   const onContainerPointerMove = useCallback(
     (e: ReactPointerEvent<HTMLDivElement>) => {
       // If we are dragging, we don't need proximity detection
       if (draggingSeparatorIndex !== null || !containerRef.current) {
+        if (activeSeparatorIndex !== null) {
+          setActiveSeparatorIndex(null)
+        }
+        return
+      }
+
+      const currentOwner = document.body.getAttribute(ownerAttr)
+      if (currentOwner && currentOwner !== ownerIdRef.current) {
         if (activeSeparatorIndex !== null) {
           setActiveSeparatorIndex(null)
         }
@@ -64,8 +78,6 @@ export function useProximity({
 
   // Sync active state with global cursor
   useEffect(() => {
-    const attr = isHorizontal ? 'data-active-sep-y' : 'data-active-sep-x'
-
     let hoverDirection = collapseDirection
     if (!hoverDirection && activeSeparatorIndex !== null && !draggingSeparatorIndex) {
       // If not dragging, check if we are simply hovering over a collapsed panel separator
@@ -82,12 +94,19 @@ export function useProximity({
       (activeSeparatorIndex !== null && !draggingSeparatorIndex) ||
       draggingSeparatorIndex !== null
     ) {
-      document.body.setAttribute(attr, value)
+      document.body.setAttribute(axisAttr, value)
+      document.body.setAttribute(ownerAttr, ownerIdRef.current)
     } else {
-      document.body.removeAttribute(attr)
+      if (document.body.getAttribute(ownerAttr) === ownerIdRef.current) {
+        document.body.removeAttribute(axisAttr)
+        document.body.removeAttribute(ownerAttr)
+      }
     }
     return () => {
-      document.body.removeAttribute(attr)
+      if (document.body.getAttribute(ownerAttr) === ownerIdRef.current) {
+        document.body.removeAttribute(axisAttr)
+        document.body.removeAttribute(ownerAttr)
+      }
     }
   }, [
     activeSeparatorIndex,
