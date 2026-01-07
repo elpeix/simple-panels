@@ -40,7 +40,7 @@ function App() {
         </button>
 
         <button
-          onClick={() => groupRef.current?.setSizes([33, 33, 34])}
+          onClick={() => groupRef.current?.setSizes([20, 50, 30])}
           style={{ padding: '8px 16px', cursor: 'pointer' }}
         >
           Reset Layout (1/3)
@@ -76,8 +76,18 @@ function App() {
           <Separator />
           <Panel style={{ background: '#333', margin: '0' }}>
             <Group direction="vertical" storageId="sub-layout">
-              <Panel style={{ background: '#444' }}>
-                <div className="p20">Sub Panel A</div>
+              <Panel
+                collapsible
+                collapseThreshold={10}
+                onCollapse={() => console.log('Sub Panel A collapsed')}
+                onExpand={() => console.log('Sub Panel A expanded')}
+                style={{ background: '#444' }}
+              >
+                <div className="p20">Sub Panel A (Collapsible)</div>
+              </Panel>
+              <Separator />
+              <Panel style={{ background: '#555' }}>
+                <div className="p20">Sub Panel B</div>
               </Panel>
               <Separator />
               <Panel
@@ -87,7 +97,7 @@ function App() {
                 onExpand={() => console.log('Sub Panel B expanded')}
                 style={{ background: '#555' }}
               >
-                <div className="p20">Sub Panel B (Collapsible)</div>
+                <div className="p20">Sub Panel C (Collapsible)</div>
               </Panel>
             </Group>
           </Panel>
