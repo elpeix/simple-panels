@@ -326,6 +326,30 @@ const Group = forwardRef<GroupHandle, GroupProps>(
 
       const deadZone = 10 // Extra % drag needed to overcome the threshold for collapsing
 
+      // Calculate hard limits for both panels
+      let limitMin1 = minPct1 - drag.startSizes[i]
+      const limitMax1 = maxPct1 - drag.startSizes[i]
+
+      // Calculate limits imposed by Panel 2
+      // For P2: startSize2 - delta must be >= minSize2 and <= maxSize2
+      // delta <= startSize2 - minSize2
+      // delta >= startSize2 - maxSize2
+      const limitMin2 = drag.startSizes[i + 1] - maxPct2
+      let limitMax2 = drag.startSizes[i + 1] - minPct2
+
+      // Relax limits for collapsible panels to allow reaching collapsed state
+      if (p1.collapsible) {
+        const collapseDelta = (p1.collapsedSize ?? 0) - drag.startSizes[i]
+        limitMin1 = Math.min(limitMin1, collapseDelta)
+      }
+      if (p2.collapsible) {
+        const collapseDelta = drag.startSizes[i + 1] - (p2.collapsedSize ?? 0)
+        limitMax2 = Math.max(limitMax2, collapseDelta)
+      }
+
+      const globalMin = Math.max(limitMin1, limitMin2)
+      const globalMax = Math.min(limitMax1, limitMax2)
+
       // Asymmetrical Sticky Collapsing/Expansion for Panel 1 (left/top)
       if (p1.collapsible) {
         const virtualSize1 = drag.startSizes[i] + virtualDeltaPct
@@ -363,7 +387,13 @@ const Group = forwardRef<GroupHandle, GroupProps>(
 
       // Asymmetrical Sticky Collapsing/Expansion for Panel 2 (right/bottom)
       if (p2.collapsible) {
-        const virtualSize2 = drag.startSizes[i + 1] - virtualDeltaPct
+        // Use actualDelta (which might be modified by P1 sticky logic) to calculate virtual size
+        // EXCEPT if we are computing "mouse intent", where we might want virtualDelta.
+        // But if P1 is sticking, the separator IS at actualDelta.
+        // Let's stick to modifying actualDelta based on P2's needs, but realizing P2's needs might conflict.
+        // We will CLAMP at the end.
+
+        const virtualSize2 = drag.startSizes[i + 1] - actualDelta
         const isCurrentlyCollapsed = sessionCollapsedStatesRef.current[i + 1]
 
         if (isCurrentlyCollapsed) {
@@ -394,6 +424,15 @@ const Group = forwardRef<GroupHandle, GroupProps>(
         actualDelta = drag.startSizes[i + 1] - minPct2
       } else if (drag.startSizes[i + 1] - actualDelta > maxPct2) {
         actualDelta = drag.startSizes[i + 1] - maxPct2
+      }
+
+      // Final Clamp to ensure no hard constraints are violated
+      if (actualDelta < globalMin) {
+        actualDelta = globalMin
+        pendingDirection = null // Reset direction if clamped
+      } else if (actualDelta > globalMax) {
+        actualDelta = globalMax
+        pendingDirection = null // Reset direction if clamped
       }
 
       newSizes[i] = drag.startSizes[i] + actualDelta
