@@ -61,53 +61,84 @@ function App() {
         </button>
       </div>
 
-			<div style={{ flex: 1, minHeight: 0 }}>
-				<Group
-					ref={groupRef}
-					direction="horizontal"
-					storageId="main-layout"
-					onResizeStart={() => console.log("Resize started")}
-					onResizeEnd={(sizes) => console.log("Resize ended, new sizes:", sizes)}
-				>
-					<Panel
-						ref={sidePanelRef}
-						collapsible
-						collapseThreshold={15}
-						onCollapse={() => console.log("Panel 1 collapsed")}
-						onExpand={() => console.log("Panel 1 expanded")}
-						style={{ background: "#2a2a2a", borderRadius: "8px", margin: "4px" }}
-					>
-						<div style={{ padding: "20px" }}>
-							<h2>Panel 1 (Collapsible)</h2>
-							<p>Threshold set to 15%.</p>
-						</div>
-					</Panel>
-					<Separator />
-					<Panel style={{ background: "#333", borderRadius: "8px", margin: "4px" }}>
-						<Group direction="vertical" storageId="sub-layout">
-							<Panel style={{ background: "#444", borderRadius: "8px", margin: "4px" }}>
-								<div style={{ padding: "20px" }}>Sub Panel A</div>
-							</Panel>
-							<Separator />
-							<Panel
-								collapsible
-								onCollapse={() => console.log("Sub Panel B collapsed")}
-								collapseThreshold={10}
-								onExpand={() => console.log("Sub Panel B expanded")}
-								style={{ background: "#555", borderRadius: "8px", margin: "4px" }}
-							>
-								<div style={{ padding: "20px" }}>Sub Panel B (Collapsible)</div>
-							</Panel>
-						</Group>
-					</Panel>
-					<Separator />
-					<Panel style={{ background: "#2a2a2a", borderRadius: "8px", margin: "4px" }}>
-						<div style={{ padding: "20px" }}>Panel 3</div>
-					</Panel>
-				</Group>
-			</div>
-		</div>
-	);
+      <div style={{ flex: 1, minHeight: 0 }}>
+        <Group
+          ref={groupRef}
+          direction="horizontal"
+          storageId="main-layout"
+          onResizeStart={() => console.log("Resize started")}
+          onResizeEnd={(sizes) =>
+            console.log("Resize ended, new sizes:", sizes)
+          }
+        >
+          <Panel
+            ref={sidePanelRef}
+            collapsible
+            collapseThreshold={15}
+            minSize={10}
+            maxSize={40}
+            onCollapse={() => console.log("Panel 1 collapsed")}
+            onExpand={() => console.log("Panel 1 expanded")}
+            style={{
+              background: "#2a2a2a",
+              borderRadius: "8px",
+              margin: "4px",
+            }}
+          >
+            <div style={{ padding: "20px" }}>
+              <h2>Panel 1 (Collapsible)</h2>
+              <p>Min: 10%, Max: 40%, Threshold: 15%.</p>
+            </div>
+          </Panel>
+          <Separator />
+          <Panel
+            style={{ background: "#333", borderRadius: "8px", margin: "4px" }}
+          >
+            <Group direction="vertical" storageId="sub-layout">
+              <Panel
+                style={{
+                  background: "#444",
+                  borderRadius: "8px",
+                  margin: "4px",
+                }}
+              >
+                <div style={{ padding: "20px" }}>Sub Panel A</div>
+              </Panel>
+              <Separator />
+              <Panel
+                collapsible
+                onCollapse={() => console.log("Sub Panel B collapsed")}
+                collapseThreshold={10}
+                onExpand={() => console.log("Sub Panel B expanded")}
+                style={{
+                  background: "#555",
+                  borderRadius: "8px",
+                  margin: "4px",
+                }}
+              >
+                <div style={{ padding: "20px" }}>Sub Panel B (Collapsible)</div>
+              </Panel>
+            </Group>
+          </Panel>
+          <Separator />
+          <Panel
+            minSize={20}
+            maxSize={30}
+            style={{
+              background: "#2a2a2a",
+              borderRadius: "8px",
+              margin: "4px",
+            }}
+          >
+            <div style={{ padding: "20px" }}>
+              <h2>Panel 3</h2>
+              <p>Min: 20%, Max: 30%</p>
+            </div>
+          </Panel>
+        </Group>
+      </div>
+    </div>
+  );
 }
 
 export default App;

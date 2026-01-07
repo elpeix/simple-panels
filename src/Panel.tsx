@@ -8,19 +8,20 @@ export interface PanelHandle {
 }
 
 export interface PanelProps {
-	children: React.ReactNode;
-	size?: number; // Size in percentage
-	minSize?: number;
-	collapsible?: boolean;
-	collapseThreshold?: number;
-	onCollapse?: () => void;
-	onExpand?: () => void;
-	collapsedSize?: number;
-	style?: React.CSSProperties;
-	// Internal props injected by Group
-	_onCollapse?: () => void;
-	_onExpand?: () => void;
-	_collapsed?: boolean;
+  children: React.ReactNode;
+  size?: number; // Size in percentage
+  minSize?: number;
+  maxSize?: number;
+  collapsible?: boolean;
+  collapseThreshold?: number;
+  onCollapse?: () => void;
+  onExpand?: () => void;
+  collapsedSize?: number;
+  style?: React.CSSProperties;
+  // Internal props injected by Group
+  _onCollapse?: () => void;
+  _onExpand?: () => void;
+  _collapsed?: boolean;
 }
 
 export const Panel = React.forwardRef<PanelHandle, PanelProps>(
