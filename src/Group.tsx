@@ -315,8 +315,8 @@ const Group = forwardRef<GroupHandle, GroupProps>(
 
       const minPct1 = p1.minSize ?? 5
       const minPct2 = p2.minSize ?? 5
-      const maxPct1 = p1.maxSize ?? 95
-      const maxPct2 = p2.maxSize ?? 95
+      const maxPct1 = p1.maxSize ?? 100
+      const maxPct2 = p2.maxSize ?? 100
 
       const threshold1 = p1.collapseThreshold ?? 5
       const threshold2 = p2.collapseThreshold ?? 5

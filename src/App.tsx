@@ -92,7 +92,13 @@ function App() {
             </Group>
           </Panel>
           <Separator />
-          <Panel minSize={20} maxSize={30} style={{ background: '#2a2a2a' }}>
+          <Panel
+            collapsible
+            collapseThreshold={10}
+            minSize={20}
+            maxSize={30}
+            style={{ background: '#2a2a2a' }}
+          >
             <div className="p20">
               <h2>Panel 3</h2>
               <p>Min: 20%, Max: 30%</p>
