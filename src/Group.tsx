@@ -1,53 +1,30 @@
 import React, { useMemo, useRef, forwardRef, useImperativeHandle } from 'react'
 import { Panel } from './Panel'
-import type { PanelProps } from './Panel'
 import Separator from './Separator'
-import type { SeparatorProps } from './Separator'
 import { useLayoutState } from './hooks/useLayoutState'
 import { useResizeHandler } from './hooks/useResizeHandler'
 import { useProximity } from './hooks/useProximity'
 
-type Direction = 'horizontal' | 'vertical'
+import type {
+  GroupHandle,
+  GroupProps,
+  PanelProps,
+  SeparatorProps,
+  StorageAdapter
+} from './type'
 
-export interface GroupHandle {
-  collapse: (index: number) => void
-  expand: (index: number) => void
-  setSizes: (sizes: number[]) => void
-  getSizes: () => number[]
-  getCollapsedStates: () => boolean[]
-  getDirection: () => Direction
-  getSeparatorPositions: () => number[]
-}
-
-export interface StorageAdapter {
-  getItem: (name: string) => string | null
-  setItem: (name: string, value: string) => void
-}
+export type { Orientation, GroupHandle, GroupProps, StorageAdapter } from './type'
 
 const defaultStorage: StorageAdapter = {
   getItem: (name: string) => localStorage.getItem(name),
   setItem: (name: string, value: string) => localStorage.setItem(name, value)
 }
 
-export interface GroupProps {
-  children: React.ReactNode
-  direction?: Direction
-  sizes?: number[]
-  onSizesChange?: (sizes: number[]) => void
-  onResizeStart?: () => void
-  onResizeEnd?: (sizes: number[]) => void
-  storageId?: string
-  storage?: StorageAdapter
-  className?: string
-  style?: React.CSSProperties
-  proximityThreshold?: number
-}
-
 const Group = forwardRef<GroupHandle, GroupProps>(
   (
     {
       children,
-      direction = 'horizontal',
+      orientation = 'horizontal',
       sizes: controlledSizes,
       onSizesChange,
       onResizeStart,
@@ -71,7 +48,26 @@ const Group = forwardRef<GroupHandle, GroupProps>(
           props.push(child.props as PanelProps)
         }
       })
+
       return props
+    }, [childrenArray])
+
+    // Put separators between panels if not present
+    const childrenWithSeparators = useMemo(() => {
+      const result: React.ReactNode[] = []
+      childrenArray.forEach((child, index) => {
+        result.push(child)
+        if (index < childrenArray.length - 1) {
+          const nextChild = childrenArray[index + 1]
+          if (
+            React.isValidElement(nextChild) &&
+            nextChild.type !== Separator
+          ) {
+            result.push(<Separator key={`separator-${index}`} />)
+          }
+        }
+      })
+      return result
     }, [childrenArray])
 
     const numPanels = panelPropsList.length
@@ -100,7 +96,7 @@ const Group = forwardRef<GroupHandle, GroupProps>(
       sizes,
       setSizes,
       panelPropsList,
-      direction,
+      orientation,
       containerRef,
       collapsedStates,
       setCollapsedStates,
@@ -116,7 +112,7 @@ const Group = forwardRef<GroupHandle, GroupProps>(
     const { activeSeparatorIndex, onContainerPointerMove, onContainerPointerLeave } = useProximity({
       sizes,
       containerRef,
-      direction,
+      orientation,
       proximityThreshold,
       draggingSeparatorIndex,
       collapseDirection,
@@ -129,16 +125,18 @@ const Group = forwardRef<GroupHandle, GroupProps>(
       setSizes,
       getSizes: () => lastSizesRef.current,
       getCollapsedStates: () => collapsedStates,
-      getDirection: () => direction,
+      getOrientation: () => orientation,
       getSeparatorPositions: () => {
-        if (!containerRef.current) return []
+        if (!containerRef.current) {
+          return []
+        }
         const rect = containerRef.current.getBoundingClientRect()
         const positions: number[] = []
         let currentPct = 0
         const sizesSnapshot = lastSizesRef.current
         for (let i = 0; i < sizesSnapshot.length - 1; i++) {
           currentPct += sizesSnapshot[i]
-          if (direction === 'horizontal') {
+          if (orientation === 'vertical') {
             positions.push(rect.left + (currentPct / 100) * rect.width)
           } else {
             positions.push(rect.top + (currentPct / 100) * rect.height)
@@ -163,7 +161,7 @@ const Group = forwardRef<GroupHandle, GroupProps>(
         className={`simple-panels__group ${className}`}
         style={{
           display: 'flex',
-          flexDirection: direction === 'horizontal' ? 'row' : 'column',
+          flexDirection: orientation === 'horizontal' ? 'column' : 'row',
           width: '100%',
           height: '100%',
           overflow: 'hidden',
@@ -173,7 +171,7 @@ const Group = forwardRef<GroupHandle, GroupProps>(
         onPointerDown={onContainerPointerDown}
         onPointerLeave={onContainerPointerLeave}
       >
-        {childrenArray.map((child, index) => {
+        {childrenWithSeparators.map((child, index) => {
           if (React.isValidElement(child)) {
             if (child.type === Panel) {
               const size = sizes[panelCounter] ?? 100 / numPanels

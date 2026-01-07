@@ -1,29 +1,7 @@
 import React from 'react'
+import type { PanelHandle, PanelProps } from './type'
 
-export interface PanelHandle {
-  collapse: () => void
-  expand: () => void
-  getSize: () => number
-  isCollapsed: () => boolean
-}
-
-export interface PanelProps {
-  children: React.ReactNode
-  size?: number // Size in percentage
-  minSize?: number
-  maxSize?: number
-  collapsible?: boolean
-  collapseThreshold?: number
-  onCollapse?: () => void
-  onExpand?: () => void
-  collapsedSize?: number
-  className?: string
-  style?: React.CSSProperties
-  // Internal props injected by Group
-  _onCollapse?: () => void
-  _onExpand?: () => void
-  _collapsed?: boolean
-}
+export type { PanelHandle, PanelProps } from './type'
 
 export const Panel = React.forwardRef<PanelHandle, PanelProps>(
   ({ children, size, className, style, _onCollapse, _onExpand, _collapsed }, ref) => {

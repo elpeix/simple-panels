@@ -1,15 +1,5 @@
 import { useState, useRef, useEffect, useCallback } from 'react'
-import type { PanelProps } from '../Panel'
-import type { StorageAdapter } from '../Group'
-
-interface UseLayoutStateProps {
-  sizes?: number[]
-  onSizesChange?: (sizes: number[]) => void
-  panelPropsList: PanelProps[]
-  storageId?: string
-  storage: StorageAdapter
-  numPanels: number
-}
+import type { PanelProps, StorageAdapter, UseLayoutStateProps } from '../type'
 
 export function useLayoutState({
   sizes: controlledSizes,

@@ -1,29 +1,10 @@
-import React, { useState, useRef, useCallback } from 'react'
-import type { PanelProps } from '../Panel'
-
-interface UseResizeHandlerProps {
-  sizes: number[]
-  setSizes: (sizes: number[]) => void
-  panelPropsList: PanelProps[]
-  direction: 'horizontal' | 'vertical'
-  containerRef: React.RefObject<HTMLDivElement | null>
-  collapsedStates: boolean[]
-  setCollapsedStates: (states: boolean[]) => void
-  preCollapseSizesRef: React.RefObject<number[]>
-  onResizeStart?: () => void
-  onResizeEnd?: (sizes: number[]) => void
-  lastSizesRef: React.RefObject<number[]>
-  storageId?: string
-  storageFn?: { setItem: (k: string, v: string) => void }
-}
-
-interface DragState {
-  index: number
-  startPos: number
-  startSizes: number[]
-  containerSizePx: number
-  pointerId: number
-}
+import { useState, useRef, useCallback } from 'react'
+import type {
+  CollapseDirection,
+  DragState,
+  PanelProps,
+  UseResizeHandlerProps
+} from '../type'
 
 function calculateLimits(p1: PanelProps, p2: PanelProps, startSize1: number, startSize2: number) {
   const minPct1 = p1.minSize ?? 5
@@ -65,7 +46,7 @@ function resolvePanel1Behavior(
   const threshold1 = p1.collapseThreshold ?? 5
 
   let resultDelta = currentDelta
-  let pendingDir: string | null = null
+  let pendingDir: CollapseDirection = null
 
   if (p1.collapsible) {
     const virtualSize1 = startSize1 + currentDelta
@@ -76,10 +57,10 @@ function resolvePanel1Behavior(
       const extraDrag = threshold1 - virtualSize1
       if (extraDrag < deadZone) {
         resultDelta = threshold1 - startSize1
-        pendingDir = isHorizontal ? 'west' : 'north'
+        pendingDir = isHorizontal ? 'north' : 'west'
       } else {
         resultDelta = (p1.collapsedSize ?? 0) - startSize1
-        pendingDir = isHorizontal ? 'west' : 'north'
+        pendingDir = isHorizontal ? 'north' : 'west'
       }
     }
   } else {
@@ -107,7 +88,7 @@ function resolvePanel2Behavior(
   const threshold2 = p2.collapseThreshold ?? 5
 
   let resultDelta = currentDelta
-  let pendingDir: string | null = null
+  let pendingDir: CollapseDirection = null
 
   if (p2.collapsible) {
     const virtualSize2 = startSize2 - currentDelta
@@ -118,10 +99,10 @@ function resolvePanel2Behavior(
       const extraDrag = threshold2 - virtualSize2
       if (extraDrag < deadZone) {
         resultDelta = startSize2 - threshold2
-        pendingDir = isHorizontal ? 'east' : 'south'
+        pendingDir = isHorizontal ? 'south' : 'east'
       } else {
         resultDelta = startSize2 - (p2.collapsedSize ?? 0)
-        pendingDir = isHorizontal ? 'east' : 'south'
+        pendingDir = isHorizontal ? 'south' : 'east'
       }
     }
   } else {
@@ -139,7 +120,7 @@ export function useResizeHandler({
   sizes,
   setSizes,
   panelPropsList,
-  direction,
+  orientation,
   containerRef,
   collapsedStates,
   setCollapsedStates,
@@ -151,8 +132,8 @@ export function useResizeHandler({
   storageFn
 }: UseResizeHandlerProps) {
   const [draggingSeparatorIndex, setDraggingSeparatorIndex] = useState<number | null>(null)
-  const [collapseDirection, setCollapseDirection] = useState<string | null>(null)
-  const isHorizontal = direction === 'horizontal'
+  const [collapseDirection, setCollapseDirection] = useState<CollapseDirection>(null)
+  const isHorizontal = orientation === 'horizontal'
 
   const dragRef = useRef<DragState | null>(null)
   const sessionCollapsedStatesRef = useRef<boolean[]>([])
@@ -162,7 +143,7 @@ export function useResizeHandler({
       const drag = dragRef.current
       if (!drag) return
 
-      const currentPos = isHorizontal ? e.clientX : e.clientY
+      const currentPos = isHorizontal ? e.clientY : e.clientX
       const deltaPx = currentPos - drag.startPos
       const virtualDeltaPct = (deltaPx / drag.containerSizePx) * 100
 
@@ -180,7 +161,7 @@ export function useResizeHandler({
       const deadZone = 10
 
       let actualDelta = virtualDeltaPct
-      let pendingDirection: string | null = null
+      let pendingDirection: CollapseDirection = null
 
       // -- Logic for P1 --
       const res1 = resolvePanel1Behavior(
@@ -192,7 +173,9 @@ export function useResizeHandler({
         isHorizontal
       )
       actualDelta = res1.delta
-      if (res1.pendingDir) pendingDirection = res1.pendingDir
+      if (res1.pendingDir) {
+        pendingDirection = res1.pendingDir
+      }
 
       // Update session state for P1 (sticky expansion unlock)
       if (p1.collapsible && sessionCollapsedStatesRef.current[i]) {
@@ -220,7 +203,9 @@ export function useResizeHandler({
         isHorizontal
       )
       actualDelta = res2.delta
-      if (res2.pendingDir) pendingDirection = res2.pendingDir
+      if (res2.pendingDir) {
+        pendingDirection = res2.pendingDir
+      }
 
       // Update session state for P2
       if (p2.collapsible && sessionCollapsedStatesRef.current[i + 1]) {
@@ -268,12 +253,12 @@ export function useResizeHandler({
       setCollapsedStates(nextCollapsedStates)
 
       // 5. Direction
-      let dir: string | null = pendingDirection
+      let dir: CollapseDirection = pendingDirection
       if (!dir) {
         if (nextCollapsedStates[i]) {
-          dir = isHorizontal ? 'east' : 'south'
+          dir = isHorizontal ? 'south' : 'east'
         } else if (nextCollapsedStates[i + 1]) {
-          dir = isHorizontal ? 'west' : 'north'
+          dir = isHorizontal ? 'north' : 'west'
         }
       }
       setCollapseDirection(dir)
@@ -314,8 +299,8 @@ export function useResizeHandler({
       if (!containerRef.current) return
 
       const rect = containerRef.current.getBoundingClientRect()
-      const containerSizePx = isHorizontal ? rect.width : rect.height
-      const startPos = isHorizontal ? e.clientX : e.clientY
+      const containerSizePx = isHorizontal ? rect.height : rect.width
+      const startPos = isHorizontal ? e.clientY : e.clientX
 
       setDraggingSeparatorIndex(separatorIndex)
 

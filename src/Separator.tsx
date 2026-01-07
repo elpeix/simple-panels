@@ -1,13 +1,7 @@
 import React from 'react'
+import type { SeparatorProps } from './type'
 
-export interface SeparatorProps {
-  index?: number
-  onPointerDown?: (e: React.PointerEvent<HTMLDivElement>, index: number) => void
-  style?: React.CSSProperties
-  className?: string
-  isDragging?: boolean
-  isActive?: boolean
-}
+export type { SeparatorProps } from './type'
 
 export default function Separator({
   index,

@@ -1,39 +1,33 @@
 import { useState, useEffect, useCallback } from 'react'
-
-interface UseProximityProps {
-  sizes: number[]
-  containerRef: React.RefObject<HTMLDivElement | null>
-  direction: 'horizontal' | 'vertical'
-  proximityThreshold: number
-  draggingSeparatorIndex: number | null
-  collapseDirection: string | null
-  collapsedStates: boolean[]
-}
+import type { PointerEvent as ReactPointerEvent } from 'react'
+import type { UseProximityProps } from '../type'
 
 export function useProximity({
   sizes,
   containerRef,
-  direction,
+  orientation,
   proximityThreshold,
   draggingSeparatorIndex,
   collapseDirection,
   collapsedStates
 }: UseProximityProps) {
   const [activeSeparatorIndex, setActiveSeparatorIndex] = useState<number | null>(null)
-  const isHorizontal = direction === 'horizontal'
+  const isHorizontal = orientation === 'horizontal'
 
   const onContainerPointerMove = useCallback(
-    (e: React.PointerEvent<HTMLDivElement>) => {
+    (e: ReactPointerEvent<HTMLDivElement>) => {
       // If we are dragging, we don't need proximity detection
       if (draggingSeparatorIndex !== null || !containerRef.current) {
-        if (activeSeparatorIndex !== null) setActiveSeparatorIndex(null)
+        if (activeSeparatorIndex !== null) {
+          setActiveSeparatorIndex(null)
+        }
         return
       }
 
       const rect = containerRef.current.getBoundingClientRect()
-      const pointerPos = isHorizontal ? e.clientX : e.clientY
-      const containerPos = isHorizontal ? rect.left : rect.top
-      const containerSize = isHorizontal ? rect.width : rect.height
+      const pointerPos = isHorizontal ? e.clientY : e.clientX
+      const containerPos = isHorizontal ? rect.top : rect.left
+      const containerSize = isHorizontal ? rect.height : rect.width
       const relativePos = pointerPos - containerPos
 
       // Calculate separator positions based on current sizes
@@ -70,21 +64,20 @@ export function useProximity({
 
   // Sync active state with global cursor
   useEffect(() => {
-    const attr = isHorizontal ? 'data-active-sep-x' : 'data-active-sep-y'
+    const attr = isHorizontal ? 'data-active-sep-y' : 'data-active-sep-x'
 
     let hoverDirection = collapseDirection
     if (!hoverDirection && activeSeparatorIndex !== null && !draggingSeparatorIndex) {
       // If not dragging, check if we are simply hovering over a collapsed panel separator
       const i = activeSeparatorIndex
       if (collapsedStates[i]) {
-        hoverDirection = isHorizontal ? 'east' : 'south'
+        hoverDirection = isHorizontal ? 'south' : 'east'
       } else if (collapsedStates[i + 1]) {
-        hoverDirection = isHorizontal ? 'west' : 'north'
+        hoverDirection = isHorizontal ? 'north' : 'west'
       }
     }
 
     const value = hoverDirection || 'true'
-
     if (
       (activeSeparatorIndex !== null && !draggingSeparatorIndex) ||
       draggingSeparatorIndex !== null
