@@ -1,38 +1,37 @@
 import React from 'react'
 
 export interface SeparatorProps {
-  isHorizontal?: boolean
   index?: number
   onPointerDown?: (e: React.PointerEvent<HTMLDivElement>, index: number) => void
   style?: React.CSSProperties
   className?: string
   isDragging?: boolean
+  isActive?: boolean
 }
 
 export default function Separator({
-  isHorizontal,
   index,
   onPointerDown,
   style,
   className,
-  isDragging
+  isDragging,
+  isActive
 }: SeparatorProps) {
-  const [isHovering, setIsHovering] = React.useState(false)
-
   const handleStyle: React.CSSProperties = {
-    flex: '0 0 6px',
-    cursor: isHorizontal ? 'col-resize' : 'row-resize',
+    flex: '0 0 1px',
+    // cursor: isHorizontal ? 'col-resize' : 'row-resize',
     touchAction: 'none',
     userSelect: 'none',
-    backgroundColor: 'darkgray',
+    backgroundColor: isDragging ? 'yellow' : isActive ? 'lightblue' : 'darkgray',
+    transition: 'background-color 0.2s',
     ...style
   }
 
   let state = 'inactive'
   if (isDragging) {
     state = 'drag'
-  } else if (isHovering) {
-    state = 'hover'
+  } else if (isActive) {
+    state = 'active'
   }
 
   return (
@@ -40,8 +39,6 @@ export default function Separator({
       className={className}
       style={handleStyle}
       onPointerDown={(e) => onPointerDown?.(e, index ?? 0)}
-      onMouseEnter={() => setIsHovering(true)}
-      onMouseLeave={() => setIsHovering(false)}
       data-separator-state={state}
     />
   )

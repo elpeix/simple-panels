@@ -65,8 +65,7 @@ function App() {
             onExpand={() => console.log('Panel 1 expanded')}
             style={{
               background: '#2a2a2a',
-              borderRadius: '8px',
-              margin: '4px'
+              margin: '0px'
             }}
           >
             <div className="p20">
@@ -75,15 +74,9 @@ function App() {
             </div>
           </Panel>
           <Separator />
-          <Panel style={{ background: '#333', borderRadius: '8px', margin: '4px' }}>
+          <Panel style={{ background: '#333', margin: '0' }}>
             <Group direction="vertical" storageId="sub-layout">
-              <Panel
-                style={{
-                  background: '#444',
-                  borderRadius: '8px',
-                  margin: '4px'
-                }}
-              >
+              <Panel style={{ background: '#444' }}>
                 <div className="p20">Sub Panel A</div>
               </Panel>
               <Separator />
@@ -92,26 +85,14 @@ function App() {
                 onCollapse={() => console.log('Sub Panel B collapsed')}
                 collapseThreshold={10}
                 onExpand={() => console.log('Sub Panel B expanded')}
-                style={{
-                  background: '#555',
-                  borderRadius: '8px',
-                  margin: '4px'
-                }}
+                style={{ background: '#555' }}
               >
                 <div className="p20">Sub Panel B (Collapsible)</div>
               </Panel>
             </Group>
           </Panel>
           <Separator />
-          <Panel
-            minSize={20}
-            maxSize={30}
-            style={{
-              background: '#2a2a2a',
-              borderRadius: '8px',
-              margin: '4px'
-            }}
-          >
+          <Panel minSize={20} maxSize={30} style={{ background: '#2a2a2a' }}>
             <div className="p20">
               <h2>Panel 3</h2>
               <p>Min: 20%, Max: 30%</p>

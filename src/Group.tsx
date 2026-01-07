@@ -36,6 +36,7 @@ export interface GroupProps {
   storageId?: string
   storage?: StorageAdapter
   style?: React.CSSProperties
+  proximityThreshold?: number
 }
 
 const Group = forwardRef<GroupHandle, GroupProps>(
@@ -49,13 +50,15 @@ const Group = forwardRef<GroupHandle, GroupProps>(
       onResizeEnd,
       storageId,
       storage = defaultStorage,
-      style
+      style,
+      proximityThreshold = 10
     },
     ref
   ) => {
     const [internalSizes, setInternalSizes] = useState<number[]>([])
     const [collapsedStates, setCollapsedStates] = useState<boolean[]>([])
     const [draggingSeparatorIndex, setDraggingSeparatorIndex] = useState<number | null>(null)
+    const [activeSeparatorIndex, setActiveSeparatorIndex] = useState<number | null>(null)
     const isHorizontal = direction === 'horizontal'
 
     const sizes = controlledSizes ?? internalSizes
@@ -281,7 +284,7 @@ const Group = forwardRef<GroupHandle, GroupProps>(
       // Initialize session-based collapse states to current state
       sessionCollapsedStatesRef.current = [...collapsedStates]
 
-      e.currentTarget.setPointerCapture(e.pointerId)
+      // Removing setPointerCapture to allow simultaneous dragging of nested groups
       onResizeStart?.()
 
       // Add window listeners for move and up to ensure smooth dragging outside the separator
@@ -425,6 +428,63 @@ const Group = forwardRef<GroupHandle, GroupProps>(
       onResizeEnd?.(finalSizes)
     }
 
+    // Sync active state with global cursor
+    useEffect(() => {
+      const attr = isHorizontal ? 'data-active-sep-x' : 'data-active-sep-y'
+      if (
+        (activeSeparatorIndex !== null && !draggingSeparatorIndex) ||
+        draggingSeparatorIndex !== null
+      ) {
+        document.body.setAttribute(attr, 'true')
+      } else {
+        document.body.removeAttribute(attr)
+      }
+      return () => {
+        document.body.removeAttribute(attr)
+      }
+    }, [activeSeparatorIndex, isHorizontal, draggingSeparatorIndex])
+
+    function onContainerPointerDown(e: React.PointerEvent<HTMLDivElement>) {
+      // Allow starting drag if we are "active" (close to a separator)
+      if (activeSeparatorIndex !== null) {
+        onPointerDown(e, activeSeparatorIndex)
+        // Do NOT stop propagation to allow nested groups (intersections) to also start dragging
+      }
+    }
+
+    function onContainerPointerMove(e: React.PointerEvent<HTMLDivElement>) {
+      // If we are dragging, we don't need proximity detection
+      if (draggingSeparatorIndex !== null || !containerRef.current) {
+        if (activeSeparatorIndex !== null) setActiveSeparatorIndex(null)
+        return
+      }
+
+      const rect = containerRef.current.getBoundingClientRect()
+      const pointerPos = isHorizontal ? e.clientX : e.clientY
+      const containerPos = isHorizontal ? rect.left : rect.top
+      const containerSize = isHorizontal ? rect.width : rect.height
+      const relativePos = pointerPos - containerPos
+
+      // Calculate separator positions based on current sizes
+      let currentPos = 0
+
+      let foundIndex: number | null = null
+
+      for (let i = 0; i < sizes.length - 1; i++) {
+        currentPos += (sizes[i] / 100) * containerSize
+        const sepPos = currentPos
+
+        if (Math.abs(relativePos - sepPos) <= proximityThreshold) {
+          foundIndex = i
+          break
+        }
+      }
+
+      if (foundIndex !== activeSeparatorIndex) {
+        setActiveSeparatorIndex(foundIndex)
+      }
+    }
+
     let panelCounter = 0
     let separatorCounter = 0
 
@@ -439,6 +499,9 @@ const Group = forwardRef<GroupHandle, GroupProps>(
           overflow: 'hidden',
           ...style
         }}
+        onPointerMove={onContainerPointerMove}
+        onPointerDown={onContainerPointerDown}
+        onPointerLeave={() => setActiveSeparatorIndex(null)}
       >
         {childrenArray.map((child, index) => {
           if (React.isValidElement(child)) {
@@ -458,10 +521,10 @@ const Group = forwardRef<GroupHandle, GroupProps>(
 
             if (child.type === Separator) {
               const sep = React.cloneElement(child as React.ReactElement<SeparatorProps>, {
-                isHorizontal,
                 index: separatorCounter,
                 onPointerDown,
-                isDragging: draggingSeparatorIndex === separatorCounter
+                isDragging: draggingSeparatorIndex === separatorCounter,
+                isActive: activeSeparatorIndex === separatorCounter
               })
               separatorCounter++
               return React.cloneElement(sep, { key: `sep-${index}` })
