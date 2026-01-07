@@ -19,11 +19,8 @@ export default function Separator({
 }: SeparatorProps) {
   const handleStyle: React.CSSProperties = {
     flex: '0 0 1px',
-    // cursor: isHorizontal ? 'col-resize' : 'row-resize',
     touchAction: 'none',
     userSelect: 'none',
-    backgroundColor: isDragging ? 'yellow' : isActive ? 'lightblue' : 'darkgray',
-    transition: 'background-color 0.2s',
     ...style
   }
 
@@ -36,7 +33,7 @@ export default function Separator({
 
   return (
     <div
-      className={className}
+      className={`simple-panels__separator ${className}`}
       style={handleStyle}
       onPointerDown={(e) => onPointerDown?.(e, index ?? 0)}
       data-separator-state={state}

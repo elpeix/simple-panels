@@ -10,21 +10,10 @@ function App() {
 
   return (
     <div className="app">
-      <div style={{ display: 'flex', gap: '10px', alignItems: 'center' }}>
-        <h1 style={{ margin: 0, fontSize: '1.5rem' }}>Simple Panels API Demo</h1>
-        <button
-          onClick={() => sidePanelRef.current?.collapse()}
-          style={{ padding: '8px 16px', cursor: 'pointer' }}
-        >
-          Collapse P1
-        </button>
-        <button
-          onClick={() => sidePanelRef.current?.expand()}
-          style={{ padding: '8px 16px', cursor: 'pointer' }}
-        >
-          Expand P1
-        </button>
-
+      <header>
+        <h1>Simple Panels API Demo</h1>
+        <button onClick={() => sidePanelRef.current?.collapse()}>Collapse P1</button>
+        <button onClick={() => sidePanelRef.current?.expand()}>Expand P1</button>
         <button
           onClick={() => {
             const states = groupRef.current?.getCollapsedStates()
@@ -34,20 +23,13 @@ function App() {
               sidePanelRef.current?.collapse()
             }
           }}
-          style={{ padding: '8px 16px', cursor: 'pointer' }}
         >
           Toggle P1
         </button>
+        <button onClick={() => groupRef.current?.setSizes([20, 50, 30])}>Reset Layout (1/3)</button>
+      </header>
 
-        <button
-          onClick={() => groupRef.current?.setSizes([20, 50, 30])}
-          style={{ padding: '8px 16px', cursor: 'pointer' }}
-        >
-          Reset Layout (1/3)
-        </button>
-      </div>
-
-      <div style={{ flex: 1, minHeight: 0 }}>
+      <div className="content">
         <Group
           ref={groupRef}
           direction="horizontal"
@@ -63,10 +45,7 @@ function App() {
             maxSize={40}
             onCollapse={() => console.log('Panel 1 collapsed')}
             onExpand={() => console.log('Panel 1 expanded')}
-            style={{
-              background: '#2a2a2a',
-              margin: '0px'
-            }}
+            className="bg-gray-100"
           >
             <div className="p20">
               <h2>Panel 1 (Collapsible)</h2>
@@ -74,7 +53,7 @@ function App() {
             </div>
           </Panel>
           <Separator />
-          <Panel style={{ background: '#333', margin: '0' }}>
+          <Panel className="bg-gray-100">
             <Group direction="vertical" storageId="sub-layout">
               <Panel
                 collapsible
@@ -86,17 +65,11 @@ function App() {
                 <div className="p20">Sub Panel A (Collapsible)</div>
               </Panel>
               <Separator />
-              <Panel style={{ background: '#555' }}>
+              <Panel className="bg-gray-200">
                 <div className="p20">Sub Panel B</div>
               </Panel>
               <Separator />
-              <Panel
-                collapsible
-                onCollapse={() => console.log('Sub Panel B collapsed')}
-                collapseThreshold={10}
-                onExpand={() => console.log('Sub Panel B expanded')}
-                style={{ background: '#555' }}
-              >
+              <Panel collapsible collapseThreshold={10} className="bg-gray-300">
                 <div className="p20">Sub Panel C (Collapsible)</div>
               </Panel>
             </Group>
@@ -107,7 +80,7 @@ function App() {
             collapseThreshold={10}
             minSize={20}
             maxSize={30}
-            style={{ background: '#2a2a2a' }}
+            className="bg-gray-100"
           >
             <div className="p20">
               <h2>Panel 3</h2>

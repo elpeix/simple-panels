@@ -38,6 +38,7 @@ export interface GroupProps {
   onResizeEnd?: (sizes: number[]) => void
   storageId?: string
   storage?: StorageAdapter
+  className?: string
   style?: React.CSSProperties
   proximityThreshold?: number
 }
@@ -53,6 +54,7 @@ const Group = forwardRef<GroupHandle, GroupProps>(
       onResizeEnd,
       storageId,
       storage = defaultStorage,
+      className,
       style,
       proximityThreshold = 10
     },
@@ -158,6 +160,7 @@ const Group = forwardRef<GroupHandle, GroupProps>(
     return (
       <div
         ref={containerRef}
+        className={`simple-panels__group ${className}`}
         style={{
           display: 'flex',
           flexDirection: direction === 'horizontal' ? 'row' : 'column',

@@ -51,7 +51,7 @@ export const Panel = React.forwardRef<PanelHandle, PanelProps>(
     }
 
     return (
-      <div className={className} style={panelStyle}>
+      <div className={`simple-panels__panel ${className}`} style={panelStyle}>
         {children}
       </div>
     )
