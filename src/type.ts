@@ -1,9 +1,4 @@
-import type {
-  CSSProperties,
-  PointerEvent as ReactPointerEvent,
-  ReactNode,
-  RefObject
-} from 'react'
+import type { CSSProperties, PointerEvent as ReactPointerEvent, ReactNode, RefObject } from 'react'
 
 export type Orientation = 'horizontal' | 'vertical'
 

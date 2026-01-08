@@ -1,5 +1,5 @@
 import { useState, useRef, useEffect, useCallback } from 'react'
-import type { PanelProps, StorageAdapter, UseLayoutStateProps } from '../type'
+import type { UseLayoutStateProps } from '../type'
 
 export function useLayoutState({
   sizes: controlledSizes,

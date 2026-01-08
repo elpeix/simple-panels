@@ -27,13 +27,15 @@ function App() {
           Toggle P1
         </button>
         <button onClick={() => groupRef.current?.setSizes([20, 50, 30])}>Reset Layout (1/3)</button>
-        <button onClick={() => {
-          if (internalOrientation === 'horizontal') {
-            setInternalOrientation('vertical')
-          } else {
-            setInternalOrientation('horizontal')
-          }
-        }}>
+        <button
+          onClick={() => {
+            if (internalOrientation === 'horizontal') {
+              setInternalOrientation('vertical')
+            } else {
+              setInternalOrientation('horizontal')
+            }
+          }}
+        >
           Toggle Main Orientation {internalOrientation === 'horizontal' ? '→' : '↓'}
         </button>
       </header>
@@ -65,12 +67,13 @@ function App() {
           <Group orientation="horizontal" storageId="sub-layout">
             <Panel className="bg-gray-200">
               <Group orientation={internalOrientation}>
-                <Panel 
+                <Panel
                   collapsible
                   collapseThreshold={10}
                   minSize={20}
                   maxSize={80}
-                  className="bg-blue-100">
+                  className="bg-blue-100"
+                >
                   <div className="p20">Sub-Sub Panel A1</div>
                 </Panel>
                 <Panel className="bg-gray-100">

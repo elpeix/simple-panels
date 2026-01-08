@@ -1,10 +1,5 @@
 import { useState, useRef, useCallback } from 'react'
-import type {
-  CollapseDirection,
-  DragState,
-  PanelProps,
-  UseResizeHandlerProps
-} from '../type'
+import type { CollapseDirection, DragState, PanelProps, UseResizeHandlerProps } from '../type'
 
 function calculateLimits(p1: PanelProps, p2: PanelProps, startSize1: number, startSize2: number) {
   const minPct1 = p1.minSize ?? 5
@@ -137,6 +132,7 @@ export function useResizeHandler({
 
   const dragRef = useRef<DragState | null>(null)
   const sessionCollapsedStatesRef = useRef<boolean[]>([])
+  const prevCollapsedStatesRef = useRef<boolean[]>([])
 
   const onPointerMove = useCallback(
     (e: PointerEvent) => {
@@ -241,11 +237,16 @@ export function useResizeHandler({
       ;[i, i + 1].forEach((idx) => {
         const collapsedSize = panelPropsList[idx].collapsedSize ?? 0
         const isCollapsed = newSizes[idx] <= collapsedSize
-        if (isCollapsed && !collapsedStates[idx]) {
-          preCollapseSizesRef.current[idx] = panelPropsList[idx].collapseThreshold ?? 15
-          panelPropsList[idx].onCollapse?.()
-        } else if (!isCollapsed && collapsedStates[idx]) {
-          panelPropsList[idx].onExpand?.()
+
+        // Detect transitions and call callbacks only on change
+        if (isCollapsed !== prevCollapsedStatesRef.current[idx]) {
+          if (isCollapsed) {
+            preCollapseSizesRef.current[idx] = panelPropsList[idx].collapseThreshold ?? 15
+            panelPropsList[idx].onCollapse?.()
+          } else {
+            panelPropsList[idx].onExpand?.()
+          }
+          prevCollapsedStatesRef.current[idx] = isCollapsed
         }
         nextCollapsedStates[idx] = isCollapsed
       })
@@ -313,7 +314,10 @@ export function useResizeHandler({
       }
 
       sessionCollapsedStatesRef.current = [...collapsedStates]
+      prevCollapsedStatesRef.current = [...collapsedStates]
       onResizeStart?.()
+
+      e.currentTarget.setPointerCapture(e.pointerId)
 
       window.addEventListener('pointermove', onPointerMove)
       window.addEventListener('pointerup', onPointerUp)

@@ -5,13 +5,7 @@ import { useLayoutState } from './hooks/useLayoutState'
 import { useResizeHandler } from './hooks/useResizeHandler'
 import { useProximity } from './hooks/useProximity'
 
-import type {
-  GroupHandle,
-  GroupProps,
-  PanelProps,
-  SeparatorProps,
-  StorageAdapter
-} from './type'
+import type { GroupHandle, GroupProps, PanelProps, SeparatorProps, StorageAdapter } from './type'
 
 export type { Orientation, GroupHandle, GroupProps, StorageAdapter } from './type'
 
@@ -59,10 +53,7 @@ const Group = forwardRef<GroupHandle, GroupProps>(
         result.push(child)
         if (index < childrenArray.length - 1) {
           const nextChild = childrenArray[index + 1]
-          if (
-            React.isValidElement(nextChild) &&
-            nextChild.type !== Separator
-          ) {
+          if (React.isValidElement(nextChild) && nextChild.type !== Separator) {
             result.push(<Separator key={`separator-${index}`} />)
           }
         }

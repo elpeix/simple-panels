@@ -68,7 +68,8 @@ export function useProximity({
       isHorizontal,
       draggingSeparatorIndex,
       activeSeparatorIndex,
-      proximityThreshold
+      proximityThreshold,
+      ownerAttr
     ]
   )
 
@@ -113,7 +114,9 @@ export function useProximity({
     isHorizontal,
     draggingSeparatorIndex,
     collapseDirection,
-    collapsedStates
+    collapsedStates,
+    axisAttr,
+    ownerAttr
   ])
 
   return {
