@@ -1,4 +1,4 @@
-import React, { useMemo, useRef, forwardRef, useImperativeHandle, useEffect, useState } from 'react'
+import React, { useMemo, useRef, forwardRef, useImperativeHandle, useEffect } from 'react'
 import { Panel } from './Panel'
 import Separator from './Separator'
 import { useLayoutState } from './hooks/useLayoutState'
@@ -57,23 +57,6 @@ const Group = forwardRef<GroupHandle, GroupProps>(
     }, [childrenArray])
 
     const numPanels = panelPropsList.length
-
-    // ResizeObserver to track container size
-    const [containerSize, setContainerSize] = useState<number>(0)
-
-    useEffect(() => {
-      if (!containerRef.current) return
-
-      const observer = new ResizeObserver((entries) => {
-        for (const entry of entries) {
-          const { width, height } = entry.contentRect
-          setContainerSize(orientation === 'horizontal' ? height : width)
-        }
-      })
-
-      observer.observe(containerRef.current)
-      return () => observer.disconnect()
-    }, [orientation])
 
     useEffect(() => {
       // @ts-expect-error process is not defined in all environments
@@ -134,14 +117,12 @@ const Group = forwardRef<GroupHandle, GroupProps>(
 
     // Hook: Proximity
     const { activeSeparatorIndex, onContainerPointerMove, onContainerPointerLeave } = useProximity({
-      sizes,
       containerRef,
       orientation,
       proximityThreshold,
       draggingSeparatorIndex,
       collapseDirection,
-      collapsedStates,
-      containerSize
+      collapsedStates
     })
 
     useImperativeHandle(ref, () => ({

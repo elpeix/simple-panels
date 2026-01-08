@@ -93,6 +93,9 @@ function App() {
               className="gutter"
               onDoubleClick={(e) => console.log('Separator double clicked', e)}
             />
+            <div className="bg-gray-300" style={{ height: '20px', fontSize: '12px' }}>
+              Status bar
+            </div>
             <Panel
               className="bg-gray-100"
               collapsible

@@ -32,6 +32,7 @@ export default function Separator({
       style={handleStyle}
       onPointerDown={(e) => onPointerDown?.(e, index ?? 0)}
       data-separator-state={state}
+      data-index={index}
     >
       <div className="inset" />
     </div>

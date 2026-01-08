@@ -3,14 +3,12 @@ import type { PointerEvent as ReactPointerEvent } from 'react'
 import type { UseProximityProps } from '../type'
 
 export function useProximity({
-  sizes,
   containerRef,
   orientation,
   proximityThreshold,
   draggingSeparatorIndex,
   collapseDirection,
-  collapsedStates,
-  containerSize
+  collapsedStates
 }: UseProximityProps) {
   const [activeSeparatorIndex, setActiveSeparatorIndex] = useState<number | null>(null)
   const isHorizontal = orientation === 'horizontal'
@@ -44,17 +42,27 @@ export function useProximity({
       const containerPos = isHorizontal ? rect.top : rect.left
       const relativePos = pointerPos - containerPos
 
-      // Calculate separator positions based on current sizes
-      let currentPos = 0
+      // Iterate through DOM children to find separators and measure their actual position
+      const children = Array.from(containerRef.current.children)
       let foundIndex: number | null = null
 
-      for (let i = 0; i < sizes.length - 1; i++) {
-        currentPos += (sizes[i] / 100) * containerSize
-        const sepPos = currentPos
+      for (const child of children) {
+        const indexStr = child.getAttribute('data-index')
+        if (indexStr !== null) {
+          const index = parseInt(indexStr, 10)
+          const rect = child.getBoundingClientRect()
 
-        if (Math.abs(relativePos - sepPos) <= proximityThreshold) {
-          foundIndex = i
-          break
+          let sepPos = 0
+          if (isHorizontal) {
+            sepPos = rect.top + rect.height / 2 - containerPos
+          } else {
+            sepPos = rect.left + rect.width / 2 - containerPos
+          }
+
+          if (Math.abs(relativePos - sepPos) <= proximityThreshold) {
+            foundIndex = index
+            break
+          }
         }
       }
 
@@ -63,13 +71,11 @@ export function useProximity({
       }
     },
     [
-      sizes,
       containerRef,
       isHorizontal,
       activeSeparatorIndex,
       proximityThreshold,
       ownerAttr,
-      containerSize,
       draggingSeparatorIndex
     ]
   )

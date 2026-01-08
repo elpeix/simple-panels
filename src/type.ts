@@ -22,7 +22,7 @@ export interface StorageAdapter {
 export type StorageSetter = Pick<StorageAdapter, 'setItem'>
 
 export interface GroupProps {
-  children: Array<React.ReactElement<PanelProps> | React.ReactElement<SeparatorProps>>
+  children: ReactNode
   orientation?: Orientation
   sizes?: number[]
   onSizesChange?: (sizes: number[]) => void
@@ -84,14 +84,12 @@ export interface UseLayoutStateProps {
 }
 
 export interface UseProximityProps {
-  sizes: number[]
   containerRef: RefObject<HTMLDivElement | null>
   orientation: Orientation
   proximityThreshold: number
   draggingSeparatorIndex: number | null
   collapseDirection: CollapseDirection
   collapsedStates: boolean[]
-  containerSize: number
 }
 
 export interface UseResizeHandlerProps {
