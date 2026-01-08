@@ -2,6 +2,7 @@ import { useRef, useState } from 'react'
 import Group, { type Orientation } from './Group'
 import { Panel } from './Panel'
 import type { GroupHandle, PanelHandle } from './type'
+import Separator from './Separator'
 
 function App() {
   const groupRef = useRef<GroupHandle>(null)
@@ -63,6 +64,7 @@ function App() {
             <p>Min: 10%, Max: 40%, Threshold: 15%.</p>
           </div>
         </Panel>
+        <Separator />
         <Panel className="bg-gray-100">
           <Group orientation="horizontal" storageId="sub-layout">
             <Panel className="bg-gray-200">
@@ -70,22 +72,38 @@ function App() {
                 <Panel
                   collapsible
                   collapseThreshold={10}
+                  collapsedSize={internalOrientation === 'horizontal' ? 0 : 0.1}
+                  onCollapse={() => console.log('Sub-Sub Panel A1 collapsed')}
+                  onExpand={() => console.log('Sub-Sub Panel A1 expanded')}
                   minSize={20}
-                  maxSize={80}
+                  maxSize={60}
                   className="bg-blue-100"
                 >
                   <div className="p20">Sub-Sub Panel A1</div>
                 </Panel>
+                <Separator />
                 <Panel className="bg-gray-100">
                   <div className="p20">
-                    <h2>Panel 3</h2>
-                    <p>Min: 20%, Max: 30%</p>
+                    <div>Sub-Sub Panel A2</div>
                   </div>
                 </Panel>
               </Group>
             </Panel>
-            <Panel collapsible collapseThreshold={10} maxSize={50} className="bg-gray-300">
+            <Separator />
+            <Panel className="bg-gray-300">
               <div className="p20">Sub Panel C (Collapsible)</div>
+            </Panel>
+            <Separator />
+            <Panel
+              className="bg-gray-100"
+              collapsible
+              collapseThreshold={10}
+              maxSize={50}
+              defaultCollapsed
+            >
+              <div className="p20">
+                <h2>Panel 4</h2>
+              </div>
             </Panel>
           </Group>
         </Panel>

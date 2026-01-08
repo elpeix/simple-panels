@@ -232,6 +232,17 @@ export function useResizeHandler({
       newSizes[i] = startSize1 + actualDelta
       newSizes[i + 1] = startSize2 - actualDelta
 
+      // Snap to collapsed size if very close (fixes floating point precision issues)
+      const SNAP_EPSILON = 1e-9
+      const p1CollapsedSize = p1.collapsedSize ?? 0
+      if (Math.abs(newSizes[i] - p1CollapsedSize) < SNAP_EPSILON) {
+        newSizes[i] = p1CollapsedSize
+      }
+      const p2CollapsedSize = p2.collapsedSize ?? 0
+      if (Math.abs(newSizes[i + 1] - p2CollapsedSize) < SNAP_EPSILON) {
+        newSizes[i + 1] = p2CollapsedSize
+      }
+
       // 4. Update collapsed states (external)
       const nextCollapsedStates = [...sessionCollapsedStatesRef.current]
       ;[i, i + 1].forEach((idx) => {

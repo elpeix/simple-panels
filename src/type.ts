@@ -57,6 +57,10 @@ export interface PanelProps {
   _onCollapse?: () => void
   _onExpand?: () => void
   _collapsed?: boolean
+  _index?: number
+  defaultCollapsed?: boolean
+  _collapseProxy?: (index: number) => void
+  _expandProxy?: (index: number) => void
 }
 
 export interface SeparatorProps {
@@ -85,6 +89,7 @@ export interface UseProximityProps {
   draggingSeparatorIndex: number | null
   collapseDirection: CollapseDirection
   collapsedStates: boolean[]
+  containerSize: number
 }
 
 export interface UseResizeHandlerProps {

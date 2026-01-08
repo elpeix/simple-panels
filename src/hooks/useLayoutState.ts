@@ -9,81 +9,15 @@ export function useLayoutState({
   storage,
   numPanels
 }: UseLayoutStateProps) {
-  const [internalSizes, setInternalSizes] = useState<number[]>([])
-  const [collapsedStates, setCollapsedStates] = useState<boolean[]>([])
-
-  const stateRef = useRef({
-    onSizesChange,
-    controlledSizes,
-    setInternalSizes,
-    panelPropsList
-  })
-
-  useEffect(() => {
-    stateRef.current = {
-      onSizesChange,
-      controlledSizes,
-      setInternalSizes,
-      panelPropsList
-    }
-  }, [onSizesChange, controlledSizes, panelPropsList])
-
-  const sizes = controlledSizes ?? internalSizes
-  const lastSizesRef = useRef<number[]>(sizes)
-  const preCollapseSizesRef = useRef<number[]>([])
-
-  useEffect(() => {
-    lastSizesRef.current = sizes
-  }, [sizes])
-
-  const setSizes = useCallback(
-    (newSizes: number[]) => {
-      if (stateRef.current.onSizesChange) stateRef.current.onSizesChange(newSizes)
-      if (!stateRef.current.controlledSizes) stateRef.current.setInternalSizes(newSizes)
-
-      if (storageId) {
-        storage.setItem(`simple-panels:${storageId}`, JSON.stringify(newSizes))
-      }
-
-      // Derived state: update collapsed states
-      const nextCollapsedStates = newSizes.map(
-        (s, idx) => s <= (stateRef.current.panelPropsList[idx].collapsedSize ?? 0)
-      )
-      setCollapsedStates(nextCollapsedStates)
-    },
-    [storage, storageId]
-  )
-
-  // Initialize from storage or default
-  useEffect(() => {
-    const initializeSizes = () => {
-      const { onSizesChange, controlledSizes, setInternalSizes } = stateRef.current
-      const initialSizes = new Array(numPanels).fill(100 / numPanels)
-
-      if (onSizesChange) onSizesChange(initialSizes)
-      if (!controlledSizes) setInternalSizes(initialSizes)
-
-      setCollapsedStates(new Array(numPanels).fill(false))
-      preCollapseSizesRef.current = [...initialSizes]
-    }
-
+  function calculateInitialSizes() {
+    // 1. Try storage
     if (storageId) {
       const saved = storage.getItem(`simple-panels:${storageId}`)
       if (saved) {
         try {
           const parsed = JSON.parse(saved)
           if (Array.isArray(parsed) && parsed.length === numPanels) {
-            const { onSizesChange, controlledSizes, setInternalSizes, panelPropsList } =
-              stateRef.current
-
-            if (onSizesChange) onSizesChange(parsed)
-            if (!controlledSizes) setInternalSizes(parsed)
-
-            const nextCollapsedStates = parsed.map(
-              (s, idx) => s <= (panelPropsList[idx].collapsedSize ?? 0)
-            )
-            setCollapsedStates(nextCollapsedStates)
-            return
+            return parsed
           }
         } catch (e) {
           console.warn('Failed to parse saved layout sizes', e)
@@ -91,10 +25,120 @@ export function useLayoutState({
       }
     }
 
-    if (sizes.length !== numPanels) {
-      initializeSizes()
+    // 2. Calculate based on defaultCollapsed
+    let calculatedSizes = new Array(numPanels).fill(0)
+    const expandedPanelsIndices: number[] = []
+
+    for (let i = 0; i < numPanels; i++) {
+      // Safe access in case panelPropsList elements are undefined (though unlikely)
+      const p = panelPropsList[i]
+      if (p?.defaultCollapsed) {
+        calculatedSizes[i] = p.collapsedSize ?? 0
+      } else {
+        expandedPanelsIndices.push(i)
+      }
     }
-  }, [numPanels, storageId, storage, sizes.length])
+
+    if (expandedPanelsIndices.length > 0) {
+      const remainingSize = 100 - calculatedSizes.reduce((a, b) => a + b, 0)
+      const sizePerExpanded = remainingSize / expandedPanelsIndices.length
+      expandedPanelsIndices.forEach((index) => {
+        calculatedSizes[index] = sizePerExpanded
+      })
+    } else if (numPanels > 0) {
+      calculatedSizes = new Array(numPanels).fill(100 / numPanels)
+    }
+
+    return calculatedSizes
+  }
+
+  const [internalSizes, setInternalSizes] = useState<number[]>(() => {
+    if (controlledSizes) return [] // Not used if controlled
+    return calculateInitialSizes()
+  })
+
+  // Derive initial collapsed states for the first render
+  const [collapsedStates, setCollapsedStates] = useState<boolean[]>(() => {
+    const initialSizes =
+      controlledSizes ?? (internalSizes.length > 0 ? internalSizes : calculateInitialSizes())
+    return initialSizes.map((s, idx) => s <= (panelPropsList[idx]?.collapsedSize ?? 0))
+  })
+
+  // Track previous panel count to detect changes during render
+  const [prevNumPanels, setPrevNumPanels] = useState(numPanels)
+
+  // Adjust state during render if panel count changes (prevents cascading renders)
+  if (numPanels !== prevNumPanels) {
+    const newSizes = calculateInitialSizes()
+    setPrevNumPanels(numPanels)
+    setInternalSizes(newSizes)
+    setCollapsedStates(newSizes.map((s, idx) => s <= (panelPropsList[idx]?.collapsedSize ?? 0)))
+  }
+
+  // We still need a ref to track if we need to notify parent about initial sizes
+  const initializedRef = useRef(false)
+
+  const stateRef = useRef({
+    onSizesChange,
+    controlledSizes,
+    setInternalSizes,
+    panelPropsList,
+    setCollapsedStates
+  })
+
+  useEffect(() => {
+    stateRef.current = {
+      onSizesChange,
+      controlledSizes,
+      setInternalSizes,
+      panelPropsList,
+      setCollapsedStates
+    }
+  }, [onSizesChange, controlledSizes, panelPropsList])
+
+  const sizes = controlledSizes ?? internalSizes
+  const lastSizesRef = useRef<number[]>(sizes)
+  const preCollapseSizesRef = useRef<number[]>(sizes)
+
+  const setSizes = useCallback((newSizes: number[]) => {
+    if (stateRef.current.onSizesChange) stateRef.current.onSizesChange(newSizes)
+    if (!stateRef.current.controlledSizes) stateRef.current.setInternalSizes(newSizes)
+
+    // Derived state: update collapsed states
+    const nextCollapsedStates = newSizes.map(
+      (s, idx) => s <= (stateRef.current.panelPropsList[idx].collapsedSize ?? 0)
+    )
+    stateRef.current.setCollapsedStates(nextCollapsedStates)
+  }, [])
+
+  // Persist to storage with debounce to avoid writing on every frame during drag
+  useEffect(() => {
+    if (!storageId) return
+
+    const handler = setTimeout(() => {
+      storage.setItem(`simple-panels:${storageId}`, JSON.stringify(sizes))
+    }, 500)
+
+    return () => clearTimeout(handler)
+  }, [sizes, storage, storageId])
+
+  // Handle side effects: Validation, notifications, and ref updates
+  useEffect(() => {
+    if (!initializedRef.current) {
+      initializedRef.current = true
+      if (onSizesChange) {
+        onSizesChange(sizes)
+      }
+    } else {
+      // If sizes length changed, it implies a reset/re-init occurred
+      if (sizes.length !== lastSizesRef.current.length) {
+        preCollapseSizesRef.current = sizes
+        if (onSizesChange) onSizesChange(sizes)
+      }
+    }
+
+    lastSizesRef.current = sizes
+  }, [sizes, onSizesChange])
 
   const collapsePanel = useCallback(
     (index: number) => {

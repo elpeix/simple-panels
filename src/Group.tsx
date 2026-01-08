@@ -1,4 +1,4 @@
-import React, { useMemo, useRef, forwardRef, useImperativeHandle } from 'react'
+import React, { useMemo, useRef, forwardRef, useImperativeHandle, useEffect, useState } from 'react'
 import { Panel } from './Panel'
 import Separator from './Separator'
 import { useLayoutState } from './hooks/useLayoutState'
@@ -63,6 +63,44 @@ const Group = forwardRef<GroupHandle, GroupProps>(
 
     const numPanels = panelPropsList.length
 
+    // ResizeObserver to track container size
+    const [containerSize, setContainerSize] = useState<number>(0)
+
+    useEffect(() => {
+      if (!containerRef.current) return
+
+      const observer = new ResizeObserver((entries) => {
+        for (const entry of entries) {
+          const { width, height } = entry.contentRect
+          setContainerSize(orientation === 'horizontal' ? height : width)
+        }
+      })
+
+      observer.observe(containerRef.current)
+      return () => observer.disconnect()
+    }, [orientation])
+
+    useEffect(() => {
+      // @ts-expect-error process is not defined in all environments
+      if (typeof process !== 'undefined' && process.env.NODE_ENV !== 'production') {
+        const kids = React.Children.toArray(children)
+        for (let i = 0; i < kids.length - 1; i++) {
+          const current = kids[i]
+          const next = kids[i + 1]
+          if (
+            React.isValidElement(current) &&
+            current.type === Panel &&
+            React.isValidElement(next) &&
+            next.type === Panel
+          ) {
+            console.warn(
+              'SimplePanels Warning: Two Panels are adjacent without a Separator. Resizing will not work correctly for these panels.'
+            )
+          }
+        }
+      }
+    }, [children])
+
     // Hook: Layout State
     const {
       sizes,
@@ -107,7 +145,8 @@ const Group = forwardRef<GroupHandle, GroupProps>(
       proximityThreshold,
       draggingSeparatorIndex,
       collapseDirection,
-      collapsedStates
+      collapsedStates,
+      containerSize
     })
 
     useImperativeHandle(ref, () => ({
@@ -162,7 +201,7 @@ const Group = forwardRef<GroupHandle, GroupProps>(
         onPointerDown={onContainerPointerDown}
         onPointerLeave={onContainerPointerLeave}
       >
-        {childrenWithSeparators.map((child, index) => {
+        {childrenArray.map((child, index) => {
           if (React.isValidElement(child)) {
             if (child.type === Panel) {
               const size = sizes[panelCounter] ?? 100 / numPanels
@@ -170,8 +209,9 @@ const Group = forwardRef<GroupHandle, GroupProps>(
               const panel = React.cloneElement(child as React.ReactElement<PanelProps>, {
                 ...(child.props as PanelProps),
                 size,
-                _onCollapse: () => collapsePanel(currentIndex),
-                _onExpand: () => expandPanel(currentIndex),
+                _index: currentIndex,
+                _collapseProxy: collapsePanel,
+                _expandProxy: expandPanel,
                 _collapsed: collapsedStates[currentIndex]
               })
               panelCounter++

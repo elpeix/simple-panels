@@ -9,7 +9,8 @@ export function useProximity({
   proximityThreshold,
   draggingSeparatorIndex,
   collapseDirection,
-  collapsedStates
+  collapsedStates,
+  containerSize
 }: UseProximityProps) {
   const [activeSeparatorIndex, setActiveSeparatorIndex] = useState<number | null>(null)
   const isHorizontal = orientation === 'horizontal'
@@ -41,7 +42,6 @@ export function useProximity({
       const rect = containerRef.current.getBoundingClientRect()
       const pointerPos = isHorizontal ? e.clientY : e.clientX
       const containerPos = isHorizontal ? rect.top : rect.left
-      const containerSize = isHorizontal ? rect.height : rect.width
       const relativePos = pointerPos - containerPos
 
       // Calculate separator positions based on current sizes
@@ -66,10 +66,11 @@ export function useProximity({
       sizes,
       containerRef,
       isHorizontal,
-      draggingSeparatorIndex,
       activeSeparatorIndex,
       proximityThreshold,
-      ownerAttr
+      ownerAttr,
+      containerSize,
+      draggingSeparatorIndex
     ]
   )
 
@@ -79,6 +80,7 @@ export function useProximity({
 
   // Sync active state with global cursor
   useEffect(() => {
+    const currentOwnerId = ownerIdRef.current
     let hoverDirection = collapseDirection
     if (!hoverDirection && activeSeparatorIndex !== null && !draggingSeparatorIndex) {
       // If not dragging, check if we are simply hovering over a collapsed panel separator
@@ -96,15 +98,15 @@ export function useProximity({
       draggingSeparatorIndex !== null
     ) {
       document.body.setAttribute(axisAttr, value)
-      document.body.setAttribute(ownerAttr, ownerIdRef.current)
+      document.body.setAttribute(ownerAttr, currentOwnerId)
     } else {
-      if (document.body.getAttribute(ownerAttr) === ownerIdRef.current) {
+      if (document.body.getAttribute(ownerAttr) === currentOwnerId) {
         document.body.removeAttribute(axisAttr)
         document.body.removeAttribute(ownerAttr)
       }
     }
     return () => {
-      if (document.body.getAttribute(ownerAttr) === ownerIdRef.current) {
+      if (document.body.getAttribute(ownerAttr) === currentOwnerId) {
         document.body.removeAttribute(axisAttr)
         document.body.removeAttribute(ownerAttr)
       }
