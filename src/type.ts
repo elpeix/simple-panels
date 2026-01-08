@@ -65,7 +65,9 @@ export interface PanelProps {
 
 export interface SeparatorProps {
   index?: number
+  orientation?: Orientation
   onPointerDown?: (e: ReactPointerEvent<HTMLDivElement>, index: number) => void
+  onDoubleClick?: (e: React.MouseEvent<HTMLDivElement>, index: number) => void
   style?: CSSProperties
   className?: string
   isDragging?: boolean

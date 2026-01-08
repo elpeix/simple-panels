@@ -33,17 +33,6 @@ body[data-active-sep-x='east'][data-active-sep-y='north'] {
   cursor: all-scroll !important;
 }
 
-.simple-panels__separator {
-  transition: background-color 0.2s;
-  background-color: darkgray;
-}
-.simple-panels__separator[data-separator-state='active'] {
-  background-color: lightblue;
-}
-.simple-panels__separator[data-separator-state='drag'] {
-  background-color: yellow;
-}
-
 :root {
   font-family: system-ui;
   line-height: 1.5;
@@ -107,4 +96,56 @@ header h1 {
 }
 .bg-gray-300 {
   background-color: #555;
+}
+
+.sp_separator {
+  position: relative;
+  background: darkgray;
+  transition:
+    background-color 0.2s,
+    box-shadow 0.2s;
+
+  .inset {
+    position: absolute;
+    z-index: 1;
+    inset: 0;
+    background-color: darkgray;
+    transition:
+      background-color 0.2s,
+      inset 0.2s;
+  }
+
+  &[data-separator-state='active'],
+  &[data-separator-state='drag'] {
+    transition-delay: 0.2s;
+    background-color: yellow;
+
+    .inset {
+      z-index: 2;
+      transition-delay: 0.2s;
+      background-color: yellow;
+    }
+  }
+
+  &.vertical {
+    width: 1px;
+
+    &[data-separator-state='active'],
+    &[data-separator-state='drag'] {
+      .inset {
+        inset: 0 -1px;
+      }
+    }
+  }
+
+  &.horizontal {
+    height: 1px;
+
+    &[data-separator-state='active'],
+    &[data-separator-state='drag'] {
+      .inset {
+        inset: -1px 0;
+      }
+    }
+  }
 }

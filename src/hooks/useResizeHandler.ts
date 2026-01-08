@@ -276,6 +276,7 @@ export function useResizeHandler({
       setCollapseDirection(dir)
       setSizes(newSizes)
     },
+    // eslint-disable-next-line react-hooks/exhaustive-deps
     [
       isHorizontal,
       panelPropsList,

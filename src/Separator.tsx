@@ -9,7 +9,8 @@ export default function Separator({
   style,
   className,
   isDragging,
-  isActive
+  isActive,
+  orientation
 }: SeparatorProps) {
   const handleStyle: React.CSSProperties = {
     flex: '0 0 1px',
@@ -27,10 +28,12 @@ export default function Separator({
 
   return (
     <div
-      className={`simple-panels__separator ${className}`}
+      className={`sp_separator ${orientation} ${className}`}
       style={handleStyle}
       onPointerDown={(e) => onPointerDown?.(e, index ?? 0)}
       data-separator-state={state}
-    />
+    >
+      <div className="inset" />
+    </div>
   )
 }

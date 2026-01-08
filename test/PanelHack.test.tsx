@@ -9,7 +9,7 @@ describe('Panel Hack', () => {
         Content
       </Panel>
     )
-    expect(html).toContain('simple-panels__panel-hacked')
+    expect(html).toContain('sp_panel-hacked')
   })
 
   it('should apply hacked class when size is 0 (less than 0.1)', () => {
@@ -18,7 +18,7 @@ describe('Panel Hack', () => {
         Content
       </Panel>
     )
-    expect(html).not.toContain('simple-panels__panel-hacked')
+    expect(html).not.toContain('sp_panel-hacked')
   })
 
   it('should not apply hacked class when size is greater than 0.1', () => {
@@ -27,6 +27,6 @@ describe('Panel Hack', () => {
         Content
       </Panel>
     )
-    expect(html).not.toContain('simple-panels__panel-hacked')
+    expect(html).not.toContain('sp_panel-hacked')
   })
 })

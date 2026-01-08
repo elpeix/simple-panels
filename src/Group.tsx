@@ -46,19 +46,14 @@ const Group = forwardRef<GroupHandle, GroupProps>(
       return props
     }, [childrenArray])
 
-    // Put separators between panels if not present
-    const childrenWithSeparators = useMemo(() => {
-      const result: React.ReactNode[] = []
-      childrenArray.forEach((child, index) => {
-        result.push(child)
-        if (index < childrenArray.length - 1) {
-          const nextChild = childrenArray[index + 1]
-          if (React.isValidElement(nextChild) && nextChild.type !== Separator) {
-            result.push(<Separator key={`separator-${index}`} />)
-          }
+    const separatorPropsList = useMemo(() => {
+      const props: SeparatorProps[] = []
+      childrenArray.forEach((child) => {
+        if (React.isValidElement(child) && child.type === Separator) {
+          props.push(child.props as SeparatorProps)
         }
       })
-      return result
+      return props
     }, [childrenArray])
 
     const numPanels = panelPropsList.length
@@ -176,9 +171,23 @@ const Group = forwardRef<GroupHandle, GroupProps>(
       }
     }))
 
+    const lastClickTimeRef = useRef(0)
+
     function onContainerPointerDown(e: React.PointerEvent<HTMLDivElement>) {
       if (activeSeparatorIndex !== null) {
         onPointerDown(e, activeSeparatorIndex)
+
+        const now = Date.now()
+        if (now - lastClickTimeRef.current < 300) {
+          const sepProps = separatorPropsList[activeSeparatorIndex]
+          if (sepProps?.onDoubleClick) {
+            sepProps.onDoubleClick(
+              e as unknown as React.MouseEvent<HTMLDivElement>,
+              activeSeparatorIndex
+            )
+          }
+        }
+        lastClickTimeRef.current = now
       }
     }
 
@@ -188,7 +197,7 @@ const Group = forwardRef<GroupHandle, GroupProps>(
     return (
       <div
         ref={containerRef}
-        className={`simple-panels__group ${className}`}
+        className={`sp_group ${className}`}
         style={{
           display: 'flex',
           flexDirection: orientation === 'horizontal' ? 'column' : 'row',
@@ -221,6 +230,7 @@ const Group = forwardRef<GroupHandle, GroupProps>(
             if (child.type === Separator) {
               const sep = React.cloneElement(child as React.ReactElement<SeparatorProps>, {
                 index: separatorCounter,
+                orientation,
                 onPointerDown,
                 isDragging: draggingSeparatorIndex === separatorCounter,
                 isActive: activeSeparatorIndex === separatorCounter

@@ -44,7 +44,7 @@ describe('Panel Initialization', () => {
       </Group>
     )
 
-    expect(html).toContain('simple-panels__panel-collapsed')
+    expect(html).toContain('sp_panel-collapsed')
   })
 
   it('should not initialize panel as collapsed by default', () => {
@@ -54,6 +54,6 @@ describe('Panel Initialization', () => {
         <Panel>Panel 2</Panel>
       </Group>
     )
-    expect(html).not.toContain('simple-panels__panel-hacked')
+    expect(html).not.toContain('sp_panel-hacked')
   })
 })

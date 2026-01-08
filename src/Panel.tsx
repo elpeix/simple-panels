@@ -73,7 +73,7 @@ export const Panel = React.memo(
 
       return (
         <div
-          className={`simple-panels__panel ${isPanelCollapsed ? 'simple-panels__panel-collapsed' : ''} ${sizeHacked ? 'simple-panels__panel-hacked' : ''} ${className}`}
+          className={`sp_panel ${isPanelCollapsed ? 'sp_panel-collapsed' : ''} ${sizeHacked ? 'sp_panel-hacked' : ''} ${className}`}
           style={panelStyle}
         >
           {sizeHacked ? null : children}

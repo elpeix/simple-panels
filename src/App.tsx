@@ -89,11 +89,10 @@ function App() {
                 </Panel>
               </Group>
             </Panel>
-            <Separator />
-            <Panel className="bg-gray-300">
-              <div className="p20">Sub Panel C (Collapsible)</div>
-            </Panel>
-            <Separator />
+            <Separator
+              className="gutter"
+              onDoubleClick={(e) => console.log('Separator double clicked', e)}
+            />
             <Panel
               className="bg-gray-100"
               collapsible
