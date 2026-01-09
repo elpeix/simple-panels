@@ -1,11 +1,17 @@
 import { useState, useRef, useCallback } from 'react'
+import {
+  DEFAULT_COLLAPSE_DEAD_ZONE,
+  DEFAULT_COLLAPSE_THRESHOLD,
+  DEFAULT_MAX_SIZE,
+  DEFAULT_MIN_SIZE
+} from '../constants'
 import type { CollapseDirection, DragState, PanelProps, UseResizeHandlerProps } from '../types'
 
 function calculateLimits(p1: PanelProps, p2: PanelProps, startSize1: number, startSize2: number) {
-  const minPct1 = p1.minSize ?? 5
-  const minPct2 = p2.minSize ?? 5
-  const maxPct1 = p1.maxSize ?? 100
-  const maxPct2 = p2.maxSize ?? 100
+  const minPct1 = p1.minSize ?? DEFAULT_MIN_SIZE
+  const minPct2 = p2.minSize ?? DEFAULT_MIN_SIZE
+  const maxPct1 = p1.maxSize ?? DEFAULT_MAX_SIZE
+  const maxPct2 = p2.maxSize ?? DEFAULT_MAX_SIZE
 
   let limitMin1 = minPct1 - startSize1
   const limitMax1 = maxPct1 - startSize1
@@ -36,9 +42,9 @@ function resolvePanel1Behavior(
   deadZone: number,
   isHorizontal: boolean
 ) {
-  const minPct1 = p1.minSize ?? 5
-  const maxPct1 = p1.maxSize ?? 100
-  const threshold1 = p1.collapseThreshold ?? 5
+  const minPct1 = p1.minSize ?? DEFAULT_MIN_SIZE
+  const maxPct1 = p1.maxSize ?? DEFAULT_MAX_SIZE
+  const threshold1 = p1.collapseThreshold ?? DEFAULT_COLLAPSE_THRESHOLD
 
   let resultDelta = currentDelta
   let pendingDir: CollapseDirection = null
@@ -78,9 +84,9 @@ function resolvePanel2Behavior(
   deadZone: number,
   isHorizontal: boolean
 ) {
-  const minPct2 = p2.minSize ?? 5
-  const maxPct2 = p2.maxSize ?? 100
-  const threshold2 = p2.collapseThreshold ?? 5
+  const minPct2 = p2.minSize ?? DEFAULT_MIN_SIZE
+  const maxPct2 = p2.maxSize ?? DEFAULT_MAX_SIZE
+  const threshold2 = p2.collapseThreshold ?? DEFAULT_COLLAPSE_THRESHOLD
 
   let resultDelta = currentDelta
   let pendingDir: CollapseDirection = null
@@ -153,8 +159,7 @@ export function useResizeHandler({
       const { globalMin, globalMax } = calculateLimits(p1, p2, startSize1, startSize2)
 
       // 2. Resolve Panel 1 Behavior
-      const threshold1 = p1.collapseThreshold ?? 5
-      const deadZone = 10
+      const threshold1 = p1.collapseThreshold ?? DEFAULT_COLLAPSE_THRESHOLD
 
       let actualDelta = virtualDeltaPct
       let pendingDirection: CollapseDirection = null
@@ -165,7 +170,7 @@ export function useResizeHandler({
         startSize1,
         actualDelta,
         sessionCollapsedStatesRef.current[i],
-        deadZone,
+        p1.collapseDeadZone ?? DEFAULT_COLLAPSE_DEAD_ZONE,
         isHorizontal
       )
       actualDelta = res1.delta
@@ -183,6 +188,7 @@ export function useResizeHandler({
       }
       // Update session state for P1 (sticky collapse lock)
       if (p1.collapsible && !sessionCollapsedStatesRef.current[i]) {
+        const deadZone = p1.collapseDeadZone ?? DEFAULT_COLLAPSE_DEAD_ZONE
         const virtualSize1 = startSize1 + virtualDeltaPct
         if (virtualSize1 < threshold1 && threshold1 - virtualSize1 >= deadZone) {
           sessionCollapsedStatesRef.current[i] = true
@@ -195,7 +201,7 @@ export function useResizeHandler({
         startSize2,
         actualDelta,
         sessionCollapsedStatesRef.current[i + 1],
-        deadZone,
+        p2.collapseDeadZone ?? DEFAULT_COLLAPSE_DEAD_ZONE,
         isHorizontal
       )
       actualDelta = res2.delta
@@ -206,13 +212,14 @@ export function useResizeHandler({
       // Update session state for P2
       if (p2.collapsible && sessionCollapsedStatesRef.current[i + 1]) {
         const virtualSize2 = startSize2 - actualDelta
-        if (virtualSize2 >= (p2.collapseThreshold ?? 5)) {
+        if (virtualSize2 >= (p2.collapseThreshold ?? DEFAULT_COLLAPSE_THRESHOLD)) {
           sessionCollapsedStatesRef.current[i + 1] = false
           actualDelta = virtualDeltaPct
         }
       }
       if (p2.collapsible && !sessionCollapsedStatesRef.current[i + 1]) {
-        const threshold2 = p2.collapseThreshold ?? 5
+        const threshold2 = p2.collapseThreshold ?? DEFAULT_COLLAPSE_THRESHOLD
+        const deadZone = p2.collapseDeadZone ?? DEFAULT_COLLAPSE_DEAD_ZONE
         const virtualSize2 = startSize2 - actualDelta
         if (virtualSize2 < threshold2 && threshold2 - virtualSize2 >= deadZone) {
           sessionCollapsedStatesRef.current[i + 1] = true
@@ -312,7 +319,14 @@ export function useResizeHandler({
       if (!containerRef.current) return
 
       const rect = containerRef.current.getBoundingClientRect()
-      const containerSizePx = isHorizontal ? rect.height : rect.width
+      const panels = containerRef.current.querySelectorAll(':scope > .sp_panel')
+      let effectiveSize = 0
+      panels.forEach((p) => {
+        const r = p.getBoundingClientRect()
+        effectiveSize += isHorizontal ? r.height : r.width
+      })
+
+      const containerSizePx = effectiveSize || (isHorizontal ? rect.height : rect.width)
       const startPos = isHorizontal ? e.clientY : e.clientX
 
       setDraggingSeparatorIndex(separatorIndex)

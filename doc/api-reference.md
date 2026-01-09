@@ -69,6 +69,7 @@ Individual resizable and collapsible content area.
 | `maxSize`           | `number`        | -       | Maximum size percentage                |
 | `collapsible`       | `boolean`       | `false` | Enable collapse functionality          |
 | `collapseThreshold` | `number`        | -       | Percentage below which panel collapses |
+| `collapseDeadZone`  | `number`        | `10`    | Distance to drag before sticky snap    |
 | `collapsedSize`     | `number`        | -       | Size when collapsed (advanced)         |
 | `defaultCollapsed`  | `boolean`       | `false` | Start in collapsed state               |
 | `onCollapse`        | `() => void`    | -       | Callback when panel collapses          |

@@ -1,13 +1,14 @@
 import React, { useMemo, useRef, forwardRef, useImperativeHandle, useEffect } from 'react'
+import { DEFAULT_PROXIMITY_THRESHOLD } from '../constants'
+import { useLayoutState } from '../hooks/useLayoutState'
+import { useProximity } from '../hooks/useProximity'
+import { useResizeHandler } from '../hooks/useResizeHandler'
 import { Panel } from './Panel'
 import { Separator } from './Separator'
-import { useLayoutState } from '../hooks/useLayoutState'
-import { useResizeHandler } from '../hooks/useResizeHandler'
-import { useProximity } from '../hooks/useProximity'
 
 import type { GroupHandle, GroupProps, PanelProps, SeparatorProps, StorageAdapter } from '../types'
 
-export type { Orientation, GroupHandle, GroupProps, StorageAdapter } from '../types'
+export type { GroupHandle, GroupProps, Orientation, StorageAdapter } from '../types'
 
 const defaultStorage: StorageAdapter = {
   getItem: (name: string) => localStorage.getItem(name),
@@ -27,7 +28,7 @@ export const Group = forwardRef<GroupHandle, GroupProps>(
       storage = defaultStorage,
       className,
       style,
-      proximityThreshold = 3
+      proximityThreshold = DEFAULT_PROXIMITY_THRESHOLD
     },
     ref
   ) => {
