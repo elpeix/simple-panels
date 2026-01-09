@@ -48,8 +48,6 @@ export interface PanelProps {
   minSize?: number
   maxSize?: number
   collapsible?: boolean
-  collapseThreshold?: number
-  collapseDeadZone?: number
   onCollapse?: () => void
   onExpand?: () => void
   collapsedSize?: number

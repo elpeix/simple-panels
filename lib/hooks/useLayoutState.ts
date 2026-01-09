@@ -1,4 +1,5 @@
 import { useState, useRef, useEffect, useCallback } from 'react'
+import { DEFAULT_COLLAPSE_THRESHOLD } from '../constants'
 import type { UseLayoutStateProps } from '../types'
 
 export function useLayoutState({
@@ -174,7 +175,7 @@ export function useLayoutState({
         const restoredSize =
           preCollapseSizesRef.current[index] > collapsedSize
             ? preCollapseSizesRef.current[index]
-            : (panel.collapseThreshold ?? 20)
+            : DEFAULT_COLLAPSE_THRESHOLD
 
         const diff = restoredSize - currentSizes[index]
         currentSizes[index] = restoredSize

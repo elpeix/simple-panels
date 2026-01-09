@@ -62,20 +62,18 @@ Individual resizable and collapsible content area.
 
 ### Props
 
-| Prop                | Type            | Default | Description                            |
-| ------------------- | --------------- | ------- | -------------------------------------- |
-| `size`              | `number`        | -       | Initial size in percentage             |
-| `minSize`           | `number`        | -       | Minimum size percentage                |
-| `maxSize`           | `number`        | -       | Maximum size percentage                |
-| `collapsible`       | `boolean`       | `false` | Enable collapse functionality          |
-| `collapseThreshold` | `number`        | -       | Percentage below which panel collapses |
-| `collapseDeadZone`  | `number`        | `10`    | Distance to drag before sticky snap    |
-| `collapsedSize`     | `number`        | -       | Size when collapsed (advanced)         |
-| `defaultCollapsed`  | `boolean`       | `false` | Start in collapsed state               |
-| `onCollapse`        | `() => void`    | -       | Callback when panel collapses          |
-| `onExpand`          | `() => void`    | -       | Callback when panel expands            |
-| `className`         | `string`        | -       | CSS class for the panel                |
-| `style`             | `CSSProperties` | -       | Inline styles                          |
+| Prop               | Type            | Default | Description                    |
+| ------------------ | --------------- | ------- | ------------------------------ |
+| `size`             | `number`        | -       | Initial size in percentage     |
+| `minSize`          | `number`        | -       | Minimum size percentage        |
+| `maxSize`          | `number`        | -       | Maximum size percentage        |
+| `collapsible`      | `boolean`       | `false` | Enable collapse functionality  |
+| `collapsedSize`    | `number`        | -       | Size when collapsed (advanced) |
+| `defaultCollapsed` | `boolean`       | `false` | Start in collapsed state       |
+| `onCollapse`       | `() => void`    | -       | Callback when panel collapses  |
+| `onExpand`         | `() => void`    | -       | Callback when panel expands    |
+| `className`        | `string`        | -       | CSS class for the panel        |
+| `style`            | `CSSProperties` | -       | Inline styles                  |
 
 ### Methods (via ref)
 

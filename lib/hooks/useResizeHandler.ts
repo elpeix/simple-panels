@@ -1,10 +1,5 @@
 import { useState, useRef, useCallback } from 'react'
-import {
-  DEFAULT_COLLAPSE_DEAD_ZONE,
-  DEFAULT_COLLAPSE_THRESHOLD,
-  DEFAULT_MAX_SIZE,
-  DEFAULT_MIN_SIZE
-} from '../constants'
+import { DEFAULT_COLLAPSE_THRESHOLD, DEFAULT_MAX_SIZE, DEFAULT_MIN_SIZE } from '../constants'
 import type { CollapseDirection, DragState, PanelProps, UseResizeHandlerProps } from '../types'
 
 function calculateLimits(p1: PanelProps, p2: PanelProps, startSize1: number, startSize2: number) {
@@ -39,12 +34,11 @@ function resolvePanel1Behavior(
   startSize1: number,
   currentDelta: number,
   sessionCollapsed1: boolean,
-  deadZone: number,
   isHorizontal: boolean
 ) {
   const minPct1 = p1.minSize ?? DEFAULT_MIN_SIZE
   const maxPct1 = p1.maxSize ?? DEFAULT_MAX_SIZE
-  const threshold1 = p1.collapseThreshold ?? DEFAULT_COLLAPSE_THRESHOLD
+  const threshold1 = DEFAULT_COLLAPSE_THRESHOLD
 
   let resultDelta = currentDelta
   let pendingDir: CollapseDirection = null
@@ -52,20 +46,20 @@ function resolvePanel1Behavior(
   if (p1.collapsible) {
     const virtualSize1 = startSize1 + currentDelta
 
-    if (sessionCollapsed1 && virtualSize1 < threshold1) {
-      resultDelta = (p1.collapsedSize ?? 0) - startSize1
-    } else if (virtualSize1 < threshold1) {
-      const extraDrag = threshold1 - virtualSize1
-      if (extraDrag < deadZone) {
-        resultDelta = threshold1 - startSize1
-        pendingDir = isHorizontal ? 'north' : 'west'
-      } else {
+    if (sessionCollapsed1) {
+      if (virtualSize1 < minPct1) {
         resultDelta = (p1.collapsedSize ?? 0) - startSize1
+      }
+    } else {
+      if (virtualSize1 <= threshold1) {
+        resultDelta = (p1.collapsedSize ?? 0) - startSize1
+        pendingDir = isHorizontal ? 'north' : 'west'
+      } else if (virtualSize1 < minPct1) {
+        resultDelta = minPct1 - startSize1
         pendingDir = isHorizontal ? 'north' : 'west'
       }
     }
   } else {
-    // Standard min/max
     if (startSize1 + resultDelta < minPct1) {
       resultDelta = minPct1 - startSize1
     } else if (startSize1 + resultDelta > maxPct1) {
@@ -81,12 +75,11 @@ function resolvePanel2Behavior(
   startSize2: number,
   currentDelta: number,
   sessionCollapsed2: boolean,
-  deadZone: number,
   isHorizontal: boolean
 ) {
   const minPct2 = p2.minSize ?? DEFAULT_MIN_SIZE
   const maxPct2 = p2.maxSize ?? DEFAULT_MAX_SIZE
-  const threshold2 = p2.collapseThreshold ?? DEFAULT_COLLAPSE_THRESHOLD
+  const threshold2 = DEFAULT_COLLAPSE_THRESHOLD
 
   let resultDelta = currentDelta
   let pendingDir: CollapseDirection = null
@@ -94,15 +87,16 @@ function resolvePanel2Behavior(
   if (p2.collapsible) {
     const virtualSize2 = startSize2 - currentDelta
 
-    if (sessionCollapsed2 && virtualSize2 < threshold2) {
-      resultDelta = startSize2 - (p2.collapsedSize ?? 0)
-    } else if (virtualSize2 < threshold2) {
-      const extraDrag = threshold2 - virtualSize2
-      if (extraDrag < deadZone) {
-        resultDelta = startSize2 - threshold2
-        pendingDir = isHorizontal ? 'south' : 'east'
-      } else {
+    if (sessionCollapsed2) {
+      if (virtualSize2 < minPct2) {
         resultDelta = startSize2 - (p2.collapsedSize ?? 0)
+      }
+    } else {
+      if (virtualSize2 <= threshold2) {
+        resultDelta = startSize2 - (p2.collapsedSize ?? 0)
+        pendingDir = isHorizontal ? 'south' : 'east'
+      } else if (virtualSize2 < minPct2) {
+        resultDelta = startSize2 - minPct2
         pendingDir = isHorizontal ? 'south' : 'east'
       }
     }
@@ -147,7 +141,17 @@ export function useResizeHandler({
 
       const currentPos = isHorizontal ? e.clientY : e.clientX
       const deltaPx = currentPos - drag.startPos
-      const virtualDeltaPct = (deltaPx / drag.containerSizePx) * 100
+      const panels = containerRef.current?.querySelectorAll(':scope > .sp_panel')
+      let effectiveSize = 0
+      panels?.forEach((p) => {
+        const r = p.getBoundingClientRect()
+        effectiveSize += isHorizontal ? r.height : r.width
+      })
+      const rect = containerRef.current?.getBoundingClientRect()
+      const fallbackSize = isHorizontal ? (rect?.height ?? 100) : (rect?.width ?? 100)
+      const containerSizePx = effectiveSize || fallbackSize
+
+      const virtualDeltaPct = (deltaPx / containerSizePx) * 100
 
       const i = drag.index
       const p1 = panelPropsList[i]
@@ -158,19 +162,15 @@ export function useResizeHandler({
       // 1. Calculate hard limits
       const { globalMin, globalMax } = calculateLimits(p1, p2, startSize1, startSize2)
 
-      // 2. Resolve Panel 1 Behavior
-      const threshold1 = p1.collapseThreshold ?? DEFAULT_COLLAPSE_THRESHOLD
-
+      // 2. Resolve Behaviors
       let actualDelta = virtualDeltaPct
       let pendingDirection: CollapseDirection = null
 
-      // -- Logic for P1 --
       const res1 = resolvePanel1Behavior(
         p1,
         startSize1,
         actualDelta,
         sessionCollapsedStatesRef.current[i],
-        p1.collapseDeadZone ?? DEFAULT_COLLAPSE_DEAD_ZONE,
         isHorizontal
       )
       actualDelta = res1.delta
@@ -178,20 +178,21 @@ export function useResizeHandler({
         pendingDirection = res1.pendingDir
       }
 
-      // Update session state for P1 (sticky expansion unlock)
-      if (p1.collapsible && sessionCollapsedStatesRef.current[i]) {
+      // Update session state for P1
+      if (p1.collapsible) {
+        const minPct1 = p1.minSize ?? DEFAULT_MIN_SIZE
+        const threshold1 = DEFAULT_COLLAPSE_THRESHOLD
         const virtualSize1 = startSize1 + virtualDeltaPct
-        if (virtualSize1 >= threshold1) {
-          sessionCollapsedStatesRef.current[i] = false
-          actualDelta = virtualDeltaPct
-        }
-      }
-      // Update session state for P1 (sticky collapse lock)
-      if (p1.collapsible && !sessionCollapsedStatesRef.current[i]) {
-        const deadZone = p1.collapseDeadZone ?? DEFAULT_COLLAPSE_DEAD_ZONE
-        const virtualSize1 = startSize1 + virtualDeltaPct
-        if (virtualSize1 < threshold1 && threshold1 - virtualSize1 >= deadZone) {
-          sessionCollapsedStatesRef.current[i] = true
+
+        if (sessionCollapsedStatesRef.current[i]) {
+          if (virtualSize1 >= minPct1) {
+            sessionCollapsedStatesRef.current[i] = false
+            actualDelta = virtualDeltaPct
+          }
+        } else {
+          if (virtualSize1 <= threshold1) {
+            sessionCollapsedStatesRef.current[i] = true
+          }
         }
       }
 
@@ -201,7 +202,6 @@ export function useResizeHandler({
         startSize2,
         actualDelta,
         sessionCollapsedStatesRef.current[i + 1],
-        p2.collapseDeadZone ?? DEFAULT_COLLAPSE_DEAD_ZONE,
         isHorizontal
       )
       actualDelta = res2.delta
@@ -210,19 +210,20 @@ export function useResizeHandler({
       }
 
       // Update session state for P2
-      if (p2.collapsible && sessionCollapsedStatesRef.current[i + 1]) {
-        const virtualSize2 = startSize2 - actualDelta
-        if (virtualSize2 >= (p2.collapseThreshold ?? DEFAULT_COLLAPSE_THRESHOLD)) {
-          sessionCollapsedStatesRef.current[i + 1] = false
-          actualDelta = virtualDeltaPct
-        }
-      }
-      if (p2.collapsible && !sessionCollapsedStatesRef.current[i + 1]) {
-        const threshold2 = p2.collapseThreshold ?? DEFAULT_COLLAPSE_THRESHOLD
-        const deadZone = p2.collapseDeadZone ?? DEFAULT_COLLAPSE_DEAD_ZONE
-        const virtualSize2 = startSize2 - actualDelta
-        if (virtualSize2 < threshold2 && threshold2 - virtualSize2 >= deadZone) {
-          sessionCollapsedStatesRef.current[i + 1] = true
+      if (p2.collapsible) {
+        const minPct2 = p2.minSize ?? DEFAULT_MIN_SIZE
+        const threshold2 = DEFAULT_COLLAPSE_THRESHOLD
+        const rawVirtualSize2 = startSize2 - virtualDeltaPct
+
+        if (sessionCollapsedStatesRef.current[i + 1]) {
+          if (rawVirtualSize2 >= minPct2) {
+            sessionCollapsedStatesRef.current[i + 1] = false
+            actualDelta = virtualDeltaPct // Snap to cursor if expanding
+          }
+        } else {
+          if (rawVirtualSize2 <= threshold2) {
+            sessionCollapsedStatesRef.current[i + 1] = true
+          }
         }
       }
 
@@ -259,7 +260,7 @@ export function useResizeHandler({
         // Detect transitions and call callbacks only on change
         if (isCollapsed !== prevCollapsedStatesRef.current[idx]) {
           if (isCollapsed) {
-            preCollapseSizesRef.current[idx] = panelPropsList[idx].collapseThreshold ?? 15
+            preCollapseSizesRef.current[idx] = DEFAULT_COLLAPSE_THRESHOLD
             panelPropsList[idx].onCollapse?.()
           } else {
             panelPropsList[idx].onExpand?.()

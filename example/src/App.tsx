@@ -52,7 +52,6 @@ function App() {
         <Panel
           ref={sidePanelRef}
           collapsible
-          collapseThreshold={15}
           size={20}
           minSize={10}
           maxSize={40}
@@ -72,7 +71,6 @@ function App() {
               <Group orientation={internalOrientation}>
                 <Panel
                   collapsible
-                  collapseThreshold={10}
                   collapsedSize={internalOrientation === 'horizontal' ? 0 : 0.1}
                   onCollapse={() => console.log('Sub-Sub Panel A1 collapsed')}
                   onExpand={() => console.log('Sub-Sub Panel A1 expanded')}
@@ -97,13 +95,7 @@ function App() {
             <div className="bg-gray-300" style={{ height: '20px', fontSize: '12px' }}>
               Status bar
             </div>
-            <Panel
-              className="bg-gray-100"
-              collapsible
-              collapseThreshold={10}
-              maxSize={50}
-              defaultCollapsed
-            >
+            <Panel className="bg-gray-100" collapsible minSize={10} maxSize={50} defaultCollapsed>
               <div className="p20">
                 <h2>Panel 4</h2>
               </div>
