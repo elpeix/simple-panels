@@ -1,5 +1,5 @@
 import { useState, useRef, useEffect, useCallback } from 'react'
-import { DEFAULT_COLLAPSE_THRESHOLD } from '../constants'
+import { DEFAULT_COLLAPSE_THRESHOLD, DEFAULT_MIN_SIZE } from '../constants'
 import type { UseLayoutStateProps } from '../types'
 
 export function useLayoutState({
@@ -37,9 +37,9 @@ export function useLayoutState({
         const s = p.collapsedSize ?? 0
         calculatedSizes[i] = s
         usedSize += s
-      } else if (p?.size !== undefined) {
-        calculatedSizes[i] = p.size
-        usedSize += p.size
+      } else if (p?.defaultSize !== undefined) {
+        calculatedSizes[i] = p.defaultSize
+        usedSize += p.defaultSize
       } else {
         dynamicPanelsIndices.push(i)
       }
@@ -57,7 +57,7 @@ export function useLayoutState({
   }
 
   const [internalSizes, setInternalSizes] = useState<number[]>(() => {
-    if (controlledSizes) return [] // Not used if controlled
+    if (controlledSizes) return []
     return calculateInitialSizes()
   })
 
@@ -102,7 +102,10 @@ export function useLayoutState({
 
   const sizes = controlledSizes ?? internalSizes
   const lastSizesRef = useRef<number[]>(sizes)
-  const preCollapseSizesRef = useRef<number[]>(sizes)
+
+  const [initialPreCollapseSizes] = useState<number[]>(sizes)
+
+  const preCollapseSizesRef = useRef<number[]>(initialPreCollapseSizes)
 
   const setSizes = useCallback((newSizes: number[]) => {
     if (stateRef.current.onSizesChange) stateRef.current.onSizesChange(newSizes)
@@ -134,7 +137,6 @@ export function useLayoutState({
         onSizesChange(sizes)
       }
     } else {
-      // If sizes length changed, it implies a reset/re-init occurred
       if (sizes.length !== lastSizesRef.current.length) {
         preCollapseSizesRef.current = sizes
         if (onSizesChange) onSizesChange(sizes)
@@ -143,6 +145,8 @@ export function useLayoutState({
 
     lastSizesRef.current = sizes
   }, [sizes, onSizesChange])
+
+  const round = (num: number) => Math.round(num * 10000000000) / 10000000000
 
   const collapsePanel = useCallback(
     (index: number) => {
@@ -156,7 +160,7 @@ export function useLayoutState({
         currentSizes[index] = collapsedSize
 
         const targetIndex = index === numPanels - 1 ? index - 1 : index + 1
-        currentSizes[targetIndex] += diff
+        currentSizes[targetIndex] = round(currentSizes[targetIndex] + diff)
 
         setSizes(currentSizes)
         panel.onCollapse?.()
@@ -172,16 +176,29 @@ export function useLayoutState({
       const collapsedSize = panel.collapsedSize ?? 0
 
       if (currentSizes[index] <= collapsedSize) {
+        const effectiveMinSize = panel.minSize ?? DEFAULT_MIN_SIZE
+        const sizeFromProps = panel.defaultSize ?? DEFAULT_COLLAPSE_THRESHOLD
+        const defaultRestoredSize = Math.max(sizeFromProps, effectiveMinSize)
+
         const restoredSize =
           preCollapseSizesRef.current[index] > collapsedSize
             ? preCollapseSizesRef.current[index]
-            : DEFAULT_COLLAPSE_THRESHOLD
+            : defaultRestoredSize
 
-        const diff = restoredSize - currentSizes[index]
-        currentSizes[index] = restoredSize
+        let diff = restoredSize - currentSizes[index]
 
         const targetIndex = index === numPanels - 1 ? index - 1 : index + 1
-        currentSizes[targetIndex] -= diff
+        const targetPanel = panelPropsList[targetIndex]
+        const targetMinSize = targetPanel.minSize ?? DEFAULT_MIN_SIZE
+
+        const maxYield = Math.max(0, currentSizes[targetIndex] - targetMinSize)
+
+        if (diff > maxYield) {
+          diff = maxYield
+        }
+
+        currentSizes[index] = round(currentSizes[index] + diff)
+        currentSizes[targetIndex] = round(currentSizes[targetIndex] - diff)
 
         setSizes(currentSizes)
         panel.onExpand?.()

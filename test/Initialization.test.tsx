@@ -60,7 +60,9 @@ describe('Panel Initialization', () => {
   it('should respect initial size prop', () => {
     const html = renderToStaticMarkup(
       <Group>
-        <Panel size={30}>Panel 1</Panel>
+        <Panel defaultSize={30} minSize={20}>
+          Panel 1
+        </Panel>
         <Panel>Panel 2</Panel>
       </Group>
     )

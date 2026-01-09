@@ -44,7 +44,7 @@ export interface PanelHandle {
 
 export interface PanelProps {
   children: ReactNode
-  size?: number
+  defaultSize?: number
   minSize?: number
   maxSize?: number
   collapsible?: boolean
@@ -60,6 +60,7 @@ export interface PanelProps {
   defaultCollapsed?: boolean
   _collapseProxy?: (index: number) => void
   _expandProxy?: (index: number) => void
+  _size?: number
 }
 
 export interface SeparatorProps {

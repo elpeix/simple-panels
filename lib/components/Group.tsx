@@ -199,7 +199,7 @@ export const Group = forwardRef<GroupHandle, GroupProps>(
               const currentIndex = panelCounter
               const panel = React.cloneElement(child as React.ReactElement<PanelProps>, {
                 ...(child.props as PanelProps),
-                size,
+                _size: size,
                 _index: currentIndex,
                 _collapseProxy: collapsePanel,
                 _expandProxy: expandPanel,

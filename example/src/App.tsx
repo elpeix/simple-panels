@@ -52,7 +52,7 @@ function App() {
         <Panel
           ref={sidePanelRef}
           collapsible
-          size={20}
+          defaultSize={20}
           minSize={10}
           maxSize={40}
           onCollapse={() => console.log('Panel 1 collapsed')}
@@ -65,7 +65,7 @@ function App() {
           </div>
         </Panel>
         <Separator />
-        <Panel className="bg-gray-100" size={80}>
+        <Panel className="bg-gray-100" defaultSize={80}>
           <Group orientation="horizontal" storageId="sub-layout">
             <Panel className="bg-gray-200">
               <Group orientation={internalOrientation}>

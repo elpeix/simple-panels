@@ -8,16 +8,17 @@ export const Panel = React.memo(
     (
       {
         children,
-        size,
+        defaultSize,
+        onCollapse,
         className,
         style,
-        _onCollapse,
         _onExpand,
         _collapsed,
         _index,
         _collapseProxy,
         _expandProxy,
-        defaultCollapsed
+        defaultCollapsed,
+        _size
       },
       ref
     ) => {
@@ -28,7 +29,7 @@ export const Panel = React.memo(
             if (_collapseProxy && _index !== undefined) {
               _collapseProxy(_index)
             } else {
-              _onCollapse?.()
+              onCollapse?.() // Changed from _onCollapse to onCollapse
             }
           },
           expand: () => {
@@ -38,30 +39,26 @@ export const Panel = React.memo(
               _onExpand?.()
             }
           },
-          getSize: () => size ?? 0,
-          isCollapsed: () => _collapsed ?? defaultCollapsed ?? false
+          getSize: () => {
+            return _size ?? defaultSize ?? 0
+          },
+          isCollapsed: () => !!_collapsed
         }),
         [
-          size,
+          onCollapse,
+          defaultSize,
           _collapsed,
-          _onCollapse,
-          _onExpand,
           _index,
           _collapseProxy,
           _expandProxy,
-          defaultCollapsed
+          _size,
+          _onExpand
         ]
       )
 
       const isPanelCollapsed = _collapsed ?? defaultCollapsed ?? false
-      const sizeHacked = size !== undefined && isPanelCollapsed && size > 0 && size <= 0.1
 
-      let flexBasis = size !== undefined ? `${size} ${size} 0%` : '1 1 0%'
-
-      // Collapsed hack
-      if (sizeHacked) {
-        flexBasis = '0 0 1px'
-      }
+      const flexBasis = _size !== undefined ? `${_size} ${_size} 0%` : '1 1 0%'
 
       const panelStyle: React.CSSProperties = {
         flex: flexBasis,
@@ -73,10 +70,10 @@ export const Panel = React.memo(
 
       return (
         <div
-          className={`sp_panel ${isPanelCollapsed ? 'sp_panel-collapsed' : ''} ${sizeHacked ? 'sp_panel-hacked' : ''} ${className}`}
+          className={`sp_panel ${isPanelCollapsed ? 'sp_panel-collapsed' : ''} ${className}`}
           style={panelStyle}
         >
-          {sizeHacked ? null : children}
+          {children}
         </div>
       )
     }
