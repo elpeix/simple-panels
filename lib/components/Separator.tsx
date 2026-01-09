@@ -1,9 +1,9 @@
 import React from 'react'
-import type { SeparatorProps } from './type'
+import type { SeparatorProps } from '../types'
 
-export type { SeparatorProps } from './type'
+export type { SeparatorProps } from '../types'
 
-export default function Separator({
+export function Separator({
   index,
   onPointerDown,
   style,

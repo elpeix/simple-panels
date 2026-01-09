@@ -1,8 +1,8 @@
 import { describe, it, expect } from 'vitest'
 import { renderToStaticMarkup } from 'react-dom/server'
 import React from 'react'
-import Group from '../src/Group'
-import { Panel } from '../src/Panel'
+import { Group } from '../lib/components/Group'
+import { Panel } from '../lib/components/Panel'
 
 // Mock ResizeObserver
 global.ResizeObserver = class ResizeObserver {
@@ -55,5 +55,25 @@ describe('Panel Initialization', () => {
       </Group>
     )
     expect(html).not.toContain('sp_panel-hacked')
+  })
+
+  it('should respect initial size prop', () => {
+    const html = renderToStaticMarkup(
+      <Group>
+        <Panel size={30}>Panel 1</Panel>
+        <Panel>Panel 2</Panel>
+      </Group>
+    )
+    expect(html).toMatch(/flex:30 30 0%|flex: 30 30 0%/)
+  })
+
+  it('should default to equal sizing if no size prop provided', () => {
+    const html = renderToStaticMarkup(
+      <Group>
+        <Panel>Panel 1</Panel>
+        <Panel>Panel 2</Panel>
+      </Group>
+    )
+    expect(html).toMatch(/flex:50 50 0%|flex: 50 50 0%/)
   })
 })

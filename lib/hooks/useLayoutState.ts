@@ -1,5 +1,5 @@
 import { useState, useRef, useEffect, useCallback } from 'react'
-import type { UseLayoutStateProps } from '../type'
+import type { UseLayoutStateProps } from '../types'
 
 export function useLayoutState({
   sizes: controlledSizes,
@@ -25,28 +25,31 @@ export function useLayoutState({
       }
     }
 
-    // 2. Calculate based on defaultCollapsed
-    let calculatedSizes = new Array(numPanels).fill(0)
-    const expandedPanelsIndices: number[] = []
+    // 2. Calculate based on defaultCollapsed and size prop
+    const calculatedSizes = new Array(numPanels).fill(0)
+    const dynamicPanelsIndices: number[] = []
+    let usedSize = 0
 
     for (let i = 0; i < numPanels; i++) {
-      // Safe access in case panelPropsList elements are undefined (though unlikely)
       const p = panelPropsList[i]
       if (p?.defaultCollapsed) {
-        calculatedSizes[i] = p.collapsedSize ?? 0
+        const s = p.collapsedSize ?? 0
+        calculatedSizes[i] = s
+        usedSize += s
+      } else if (p?.size !== undefined) {
+        calculatedSizes[i] = p.size
+        usedSize += p.size
       } else {
-        expandedPanelsIndices.push(i)
+        dynamicPanelsIndices.push(i)
       }
     }
 
-    if (expandedPanelsIndices.length > 0) {
-      const remainingSize = 100 - calculatedSizes.reduce((a, b) => a + b, 0)
-      const sizePerExpanded = remainingSize / expandedPanelsIndices.length
-      expandedPanelsIndices.forEach((index) => {
-        calculatedSizes[index] = sizePerExpanded
+    if (dynamicPanelsIndices.length > 0) {
+      const remainingSize = Math.max(0, 100 - usedSize)
+      const sizePerDynamic = remainingSize / dynamicPanelsIndices.length
+      dynamicPanelsIndices.forEach((index) => {
+        calculatedSizes[index] = sizePerDynamic
       })
-    } else if (numPanels > 0) {
-      calculatedSizes = new Array(numPanels).fill(100 / numPanels)
     }
 
     return calculatedSizes

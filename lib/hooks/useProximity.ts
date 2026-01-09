@@ -1,6 +1,6 @@
 import { useState, useEffect, useCallback, useRef } from 'react'
 import type { PointerEvent as ReactPointerEvent } from 'react'
-import type { UseProximityProps } from '../type'
+import type { UseProximityProps } from '../types'
 
 export function useProximity({
   containerRef,
@@ -47,7 +47,7 @@ export function useProximity({
       let foundIndex: number | null = null
 
       for (const child of children) {
-        const indexStr = child.getAttribute('data-index')
+        const indexStr = (child as HTMLElement).getAttribute('data-index')
         if (indexStr !== null) {
           const index = parseInt(indexStr, 10)
           const rect = child.getBoundingClientRect()

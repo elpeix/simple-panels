@@ -1,8 +1,8 @@
 import { useRef, useState } from 'react'
-import Group, { type Orientation } from './Group'
-import { Panel } from './Panel'
-import type { GroupHandle, PanelHandle } from './type'
-import Separator from './Separator'
+import { Group, type Orientation } from '../../lib/components/Group'
+import { Panel } from '../../lib/components/Panel'
+import type { GroupHandle, PanelHandle } from '../../lib/types'
+import { Separator } from '../../lib/components/Separator'
 
 function App() {
   const groupRef = useRef<GroupHandle>(null)
@@ -27,7 +27,7 @@ function App() {
         >
           Toggle P1
         </button>
-        <button onClick={() => groupRef.current?.setSizes([20, 50, 30])}>Reset Layout (1/3)</button>
+        <button onClick={() => groupRef.current?.setSizes([20, 80])}>Reset Layout</button>
         <button
           onClick={() => {
             if (internalOrientation === 'horizontal') {
@@ -53,6 +53,7 @@ function App() {
           ref={sidePanelRef}
           collapsible
           collapseThreshold={15}
+          size={20}
           minSize={10}
           maxSize={40}
           onCollapse={() => console.log('Panel 1 collapsed')}
@@ -65,7 +66,7 @@ function App() {
           </div>
         </Panel>
         <Separator />
-        <Panel className="bg-gray-100">
+        <Panel className="bg-gray-100" size={80}>
           <Group orientation="horizontal" storageId="sub-layout">
             <Panel className="bg-gray-200">
               <Group orientation={internalOrientation}>

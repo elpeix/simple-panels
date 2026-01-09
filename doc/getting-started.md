@@ -189,3 +189,94 @@ function App() {
   )
 }
 ```
+
+## Styling
+
+This library is headless, meaning it provides functional layout components but minimal styles. You define the look and feel of your separators and cursors.
+
+### Required Global Cursors
+
+To support global cursor changes during dragging (even when the mouse leaves the separator), add the following to your global CSS:
+
+```css
+body[data-active-sep-y],
+body[data-active-sep-x] {
+  user-select: none;
+}
+body[data-active-sep-x='true'] {
+  cursor: ew-resize;
+}
+body[data-active-sep-x='west'] {
+  cursor: w-resize;
+}
+body[data-active-sep-x='east'] {
+  cursor: e-resize;
+}
+
+body[data-active-sep-y='true'] {
+  cursor: ns-resize;
+}
+body[data-active-sep-y='north'] {
+  cursor: n-resize;
+}
+body[data-active-sep-y='south'] {
+  cursor: s-resize;
+}
+
+/* Force cursor during drag/active states */
+body[data-active-sep-x='true'][data-active-sep-y='true'],
+body[data-active-sep-x='east'][data-active-sep-y='true'],
+body[data-active-sep-x='west'][data-active-sep-y='true'],
+body[data-active-sep-x='true'][data-active-sep-y='south'],
+body[data-active-sep-x='true'][data-active-sep-y='north'],
+body[data-active-sep-x='west'][data-active-sep-y='south'],
+body[data-active-sep-x='west'][data-active-sep-y='north'],
+body[data-active-sep-x='east'][data-active-sep-y='south'],
+body[data-active-sep-x='east'][data-active-sep-y='north'] {
+  cursor: all-scroll !important;
+}
+```
+
+### Separator Styling
+
+Separators are efficient, zero-height/width elements. Visuals should be handled by a child `div` or pseudo-element to create a larger hit area without affecting layout flow.
+
+```css
+.sp_separator {
+  position: relative;
+  background: darkgray;
+  transition: background-color 0.2s;
+
+  /* Hit area / Visual line */
+  .inset {
+    position: absolute;
+    inset: 0;
+    z-index: 1;
+    background-color: darkgray;
+  }
+
+  /* Active/Drag States */
+  &[data-separator-state='active'],
+  &[data-separator-state='drag'] {
+    background-color: yellow;
+    .inset {
+      background-color: yellow;
+    }
+  }
+
+  /* Orientation-specific adjustments */
+  &.vertical {
+    width: 1px;
+    &[data-separator-state='active'] .inset {
+      inset: 0 -1px;
+    }
+  }
+
+  &.horizontal {
+    height: 1px;
+    &[data-separator-state='active'] .inset {
+      inset: -1px 0;
+    }
+  }
+}
+```

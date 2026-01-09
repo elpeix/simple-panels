@@ -1,19 +1,37 @@
 {
   "name": "simple-panels",
   "private": true,
-  "version": "0.0.0",
+  "version": "1.0.0",
+  "description": "A lightweight React library for creating resizable and collapsible panel layouts.",
+  "author": "Francesc d'Assís Requesens i Roca (https://github.com/elpeix)",
+  "license": "MIT",
   "type": "module",
+  "main": "./dist/index.cjs",
+  "module": "./dist/index.js",
+  "types": "./dist/index.d.ts",
+  "exports": {
+    ".": {
+      "types": "./dist/index.d.ts",
+      "import": "./dist/index.js",
+      "require": "./dist/index.cjs"
+    }
+  },
+  "files": [
+    "dist",
+    "README.md"
+  ],
   "scripts": {
-    "dev": "vite",
+    "dev": "vite example",
     "build": "tsc -b && vite build",
+    "build:example": "tsc -b && vite build example",
     "lint": "eslint .",
     "preview": "vite preview",
     "test": "vitest run",
     "test:watch": "vitest run --watch"
   },
-  "dependencies": {
-    "react": "^19.2.3",
-    "react-dom": "^19.2.3"
+  "peerDependencies": {
+    "react": "^18.0.0 || ^19.0.0",
+    "react-dom": "^18.0.0 || ^19.0.0"
   },
   "devDependencies": {
     "@eslint/js": "^9.39.2",

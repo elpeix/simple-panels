@@ -1,20 +1,20 @@
 import React, { useMemo, useRef, forwardRef, useImperativeHandle, useEffect } from 'react'
 import { Panel } from './Panel'
-import Separator from './Separator'
-import { useLayoutState } from './hooks/useLayoutState'
-import { useResizeHandler } from './hooks/useResizeHandler'
-import { useProximity } from './hooks/useProximity'
+import { Separator } from './Separator'
+import { useLayoutState } from '../hooks/useLayoutState'
+import { useResizeHandler } from '../hooks/useResizeHandler'
+import { useProximity } from '../hooks/useProximity'
 
-import type { GroupHandle, GroupProps, PanelProps, SeparatorProps, StorageAdapter } from './type'
+import type { GroupHandle, GroupProps, PanelProps, SeparatorProps, StorageAdapter } from '../types'
 
-export type { Orientation, GroupHandle, GroupProps, StorageAdapter } from './type'
+export type { Orientation, GroupHandle, GroupProps, StorageAdapter } from '../types'
 
 const defaultStorage: StorageAdapter = {
   getItem: (name: string) => localStorage.getItem(name),
   setItem: (name: string, value: string) => localStorage.setItem(name, value)
 }
 
-const Group = forwardRef<GroupHandle, GroupProps>(
+export const Group = forwardRef<GroupHandle, GroupProps>(
   (
     {
       children,
@@ -27,7 +27,7 @@ const Group = forwardRef<GroupHandle, GroupProps>(
       storage = defaultStorage,
       className,
       style,
-      proximityThreshold = 10
+      proximityThreshold = 3
     },
     ref
   ) => {
@@ -226,5 +226,3 @@ const Group = forwardRef<GroupHandle, GroupProps>(
     )
   }
 )
-
-export default Group

@@ -1,38 +1,3 @@
-body[data-active-sep-y],
-body[data-active-sep-x] {
-  user-select: none;
-}
-body[data-active-sep-x='true'] {
-  cursor: ew-resize;
-}
-body[data-active-sep-x='west'] {
-  cursor: w-resize;
-}
-body[data-active-sep-x='east'] {
-  cursor: e-resize;
-}
-body[data-active-sep-y='true'] {
-  cursor: ns-resize;
-}
-body[data-active-sep-y='north'] {
-  cursor: n-resize;
-}
-body[data-active-sep-y='south'] {
-  cursor: s-resize;
-}
-
-body[data-active-sep-x='true'][data-active-sep-y='true'],
-body[data-active-sep-x='east'][data-active-sep-y='true'],
-body[data-active-sep-x='west'][data-active-sep-y='true'],
-body[data-active-sep-x='true'][data-active-sep-y='south'],
-body[data-active-sep-x='true'][data-active-sep-y='north'],
-body[data-active-sep-x='west'][data-active-sep-y='south'],
-body[data-active-sep-x='west'][data-active-sep-y='north'],
-body[data-active-sep-x='east'][data-active-sep-y='south'],
-body[data-active-sep-x='east'][data-active-sep-y='north'] {
-  cursor: all-scroll !important;
-}
-
 :root {
   font-family: system-ui;
   line-height: 1.5;
@@ -96,6 +61,42 @@ header h1 {
 }
 .bg-gray-300 {
   background-color: #555;
+}
+
+/* Simple Panels */
+body[data-active-sep-y],
+body[data-active-sep-x] {
+  user-select: none;
+}
+body[data-active-sep-x='true'] {
+  cursor: ew-resize;
+}
+body[data-active-sep-x='west'] {
+  cursor: w-resize;
+}
+body[data-active-sep-x='east'] {
+  cursor: e-resize;
+}
+body[data-active-sep-y='true'] {
+  cursor: ns-resize;
+}
+body[data-active-sep-y='north'] {
+  cursor: n-resize;
+}
+body[data-active-sep-y='south'] {
+  cursor: s-resize;
+}
+
+body[data-active-sep-x='true'][data-active-sep-y='true'],
+body[data-active-sep-x='east'][data-active-sep-y='true'],
+body[data-active-sep-x='west'][data-active-sep-y='true'],
+body[data-active-sep-x='true'][data-active-sep-y='south'],
+body[data-active-sep-x='true'][data-active-sep-y='north'],
+body[data-active-sep-x='west'][data-active-sep-y='south'],
+body[data-active-sep-x='west'][data-active-sep-y='north'],
+body[data-active-sep-x='east'][data-active-sep-y='south'],
+body[data-active-sep-x='east'][data-active-sep-y='north'] {
+  cursor: all-scroll !important;
 }
 
 .sp_separator {

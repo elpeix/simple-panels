@@ -4,9 +4,9 @@
 import React from 'react'
 import { render, fireEvent } from '@testing-library/react'
 import { describe, it, expect } from 'vitest'
-import Group from '../src/Group'
-import { Panel } from '../src/Panel'
-import Separator from '../src/Separator'
+import { Group } from '../lib/components/Group'
+import { Panel } from '../lib/components/Panel'
+import { Separator } from '../lib/components/Separator'
 
 describe('Mixed Layout (Panels + Static Divs)', () => {
   it('correctly detects separators when static elements offset them', () => {

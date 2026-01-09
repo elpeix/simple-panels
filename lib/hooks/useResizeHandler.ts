@@ -1,5 +1,5 @@
 import { useState, useRef, useCallback } from 'react'
-import type { CollapseDirection, DragState, PanelProps, UseResizeHandlerProps } from '../type'
+import type { CollapseDirection, DragState, PanelProps, UseResizeHandlerProps } from '../types'
 
 function calculateLimits(p1: PanelProps, p2: PanelProps, startSize1: number, startSize2: number) {
   const minPct1 = p1.minSize ?? 5

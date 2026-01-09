@@ -1,7 +1,7 @@
 import React from 'react'
-import type { PanelHandle, PanelProps } from './type'
+import type { PanelHandle, PanelProps } from '../types'
 
-export type { PanelHandle, PanelProps } from './type'
+export type { PanelHandle, PanelProps } from '../types'
 
 export const Panel = React.memo(
   React.forwardRef<PanelHandle, PanelProps>(
