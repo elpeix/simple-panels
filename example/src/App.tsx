@@ -71,7 +71,7 @@ function App() {
               <Group orientation={internalOrientation}>
                 <Panel
                   collapsible
-                  collapsedSize={internalOrientation === 'horizontal' ? 0 : 0.1}
+                  collapsedSize={0}
                   onCollapse={() => console.log('Sub-Sub Panel A1 collapsed')}
                   onExpand={() => console.log('Sub-Sub Panel A1 expanded')}
                   minSize={20}

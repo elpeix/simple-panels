@@ -2,10 +2,27 @@
 
 ## Installation
 
-Install the package using your preferred package manager:
+As this package is not yet published on npm, you can install it directly from GitHub:
 
 ```bash
-npm install simple-panels
+npm install https://github.com/elpeix/simple-panels.git
+```
+
+Or you can install it in local:
+
+1. **Build the library**:
+
+```bash
+npm run build
+npm pack
+```
+
+2. **Reference the local file** in your project's `package.json`:
+
+```json
+"dependencies": {
+  "simple-panels": "file:../path/to/simple-panels-1.0.0.tgz"
+}
 ```
 
 ## Basic Usage

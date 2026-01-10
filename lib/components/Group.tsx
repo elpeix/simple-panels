@@ -227,3 +227,5 @@ export const Group = forwardRef<GroupHandle, GroupProps>(
     )
   }
 )
+
+Group.displayName = 'Group'

@@ -1,10 +1,18 @@
 import { defineConfig } from 'vite'
 import react from '@vitejs/plugin-react-swc'
 import { resolve } from 'path'
+import dts from 'vite-plugin-dts'
 
 // https://vite.dev/config/
 export default defineConfig({
-  plugins: [react()],
+  plugins: [
+    react(),
+    dts({
+      include: ['lib'],
+      rollupTypes: true,
+      tsconfigPath: resolve(__dirname, 'tsconfig.app.json')
+    })
+  ],
   build: {
     minify: true,
     lib: {
@@ -22,8 +30,8 @@ export default defineConfig({
         }
       }
     },
-    sourcemap: false,
-    emptyOutDir: false,
+    sourcemap: true,
+    emptyOutDir: true,
     copyPublicDir: false
   },
   esbuild: {

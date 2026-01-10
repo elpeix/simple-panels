@@ -178,6 +178,7 @@ export function useResizeHandler({
         pendingDirection = res1.pendingDir
       }
 
+      // Update session state for P1
       if (p1.collapsible) {
         const minPct1 = p1.minSize ?? DEFAULT_MIN_SIZE
         const threshold1 = DEFAULT_COLLAPSE_THRESHOLD
@@ -191,6 +192,7 @@ export function useResizeHandler({
         } else {
           if (virtualSize1 <= threshold1) {
             sessionCollapsedStatesRef.current[i] = true
+            // Clear history so we restore to defaultSize on expand
             preCollapseSizesRef.current[i] = p1.collapsedSize ?? 0
           }
         }
@@ -218,11 +220,12 @@ export function useResizeHandler({
         if (sessionCollapsedStatesRef.current[i + 1]) {
           if (rawVirtualSize2 >= minPct2) {
             sessionCollapsedStatesRef.current[i + 1] = false
-            actualDelta = virtualDeltaPct
+            actualDelta = virtualDeltaPct // Snap to cursor if expanding
           }
         } else {
           if (rawVirtualSize2 <= threshold2) {
             sessionCollapsedStatesRef.current[i + 1] = true
+            // Clear history so we restore to defaultSize on expand
             preCollapseSizesRef.current[i + 1] = p2.collapsedSize ?? 0
           }
         }
@@ -241,6 +244,7 @@ export function useResizeHandler({
       newSizes[i] = startSize1 + actualDelta
       newSizes[i + 1] = startSize2 - actualDelta
 
+      // Snap to collapsed size if very close (fixes floating point precision issues)
       const SNAP_EPSILON = 1e-9
       const p1CollapsedSize = p1.collapsedSize ?? 0
       if (Math.abs(newSizes[i] - p1CollapsedSize) < SNAP_EPSILON) {
@@ -257,6 +261,7 @@ export function useResizeHandler({
         const collapsedSize = panelPropsList[idx].collapsedSize ?? 0
         const isCollapsed = newSizes[idx] <= collapsedSize
 
+        // Detect transitions and call callbacks only on change
         if (isCollapsed !== prevCollapsedStatesRef.current[idx]) {
           if (isCollapsed) {
             panelPropsList[idx].onCollapse?.()
