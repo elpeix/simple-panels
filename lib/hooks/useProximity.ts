@@ -21,8 +21,9 @@ export function useProximity({
 
   const onContainerPointerMove = useCallback(
     (e: ReactPointerEvent<HTMLDivElement>) => {
-      // If we are dragging, we don't need proximity detection
-      if (draggingSeparatorIndex !== null || !containerRef.current) {
+      const disabled = document.body.getAttribute('data-simple-panels-disabled')
+
+      if (disabled || draggingSeparatorIndex !== null || !containerRef.current) {
         if (activeSeparatorIndex !== null) {
           setActiveSeparatorIndex(null)
         }

@@ -1,7 +1,7 @@
 {
   "name": "simple-panels",
   "private": true,
-  "version": "1.0.0",
+  "version": "1.1.0",
   "description": "A lightweight React library for creating resizable and collapsible panel layouts.",
   "author": "Francesc d'Assís Requesens i Roca (https://github.com/elpeix)",
   "license": "MIT",

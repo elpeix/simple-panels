@@ -1,4 +1,4 @@
-import { useRef, useState } from 'react'
+import { useEffect, useRef, useState } from 'react'
 import { Group, type Orientation } from '../../lib/components/Group'
 import { Panel } from '../../lib/components/Panel'
 import type { GroupHandle, PanelHandle } from '../../lib/types'
@@ -7,7 +7,16 @@ import { Separator } from '../../lib/components/Separator'
 function App() {
   const groupRef = useRef<GroupHandle>(null)
   const sidePanelRef = useRef<PanelHandle>(null)
+  const [simplePanelsDisabled, setSimplePanelsDisabled] = useState(false)
   const [internalOrientation, setInternalOrientation] = useState<Orientation>('vertical')
+
+  useEffect(() => {
+    if (simplePanelsDisabled) {
+      document.body.setAttribute('data-simple-panels-disabled', 'true')
+    } else {
+      document.body.removeAttribute('data-simple-panels-disabled')
+    }
+  }, [simplePanelsDisabled])
 
   return (
     <div className="app">
@@ -38,6 +47,9 @@ function App() {
           }}
         >
           Toggle Main Orientation {internalOrientation === 'horizontal' ? '→' : '↓'}
+        </button>
+        <button onClick={() => setSimplePanelsDisabled(!simplePanelsDisabled)}>
+          Toggle Simple Panels: {simplePanelsDisabled ? 'Disabled' : 'Enabled'}
         </button>
       </header>
 
