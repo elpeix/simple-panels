@@ -186,3 +186,18 @@ type Orientation = 'horizontal' | 'vertical'
 ```typescript
 type CollapseDirection = 'north' | 'south' | 'east' | 'west' | null
 ```
+
+## Global Disabling
+
+You can globally disable all interactions (resizing, hovering) by adding the `data-simple-panels-disabled` attribute to the `<body>` element. This is useful when you have overlays, modals, or drag-and-drop operations from other libraries that should take precedence.
+
+```html
+<body data-simple-panels-disabled="true">
+  ...
+</body>
+```
+
+When this attribute is present:
+- Resize handles will not respond to mouse hover.
+- Dragging will be disabled.
+- Visual feedback (cursor changes) will be suppressed.
